@@ -106,17 +106,19 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null);
   const [candidateToDelete, setCandidateToDelete] = useState<Candidate | null>(null);
   const [candidateSearchText, setCandidateSearchText] = useState('');
-  const [candidateStatusTab, setCandidateStatusTab] = useState<'ativo' | 'reserva' | 'descartado'>('ativo');
+  const [candidateStatusTab, setCandidateStatusTab] = useState<'ativo' | 'convocado' | 'reserva' | 'descartado'>('ativo');
   const candidateTabTouched = useRef(false);
   const [candidateRoleFilter, setCandidateRoleFilter] = useState('ALL');
 
-  // Classificadores dos 3 grupos de status solicitados: Reservas, Ativos e Descartados / Arquivados
+  // Classificadores dos 4 grupos de status solicitados: Ativos, Convocados, Reservas e Descartados / Arquivados
   const isReserva = (status?: string) => !status || status === 'reserva' || status === 'banco_talentos' || status === 'em_analise' || status === 'entrevistado';
+  const isConvocado = (status?: string) => status === 'convocado';
   const isAtivo = (status?: string) => status === 'ativo' || status === 'aprovado' || status === 'contratado';
   const isDescartado = (status?: string) => status === 'descartado' || status === 'arquivado';
 
-  // Subtotais / Contadores dos 3 Status
+  // Subtotais / Contadores dos 4 Status
   const reservasCount = useMemo(() => (state.candidates || []).filter(c => isReserva(c.status)).length, [state.candidates]);
+  const convocadosCount = useMemo(() => (state.candidates || []).filter(c => isConvocado(c.status)).length, [state.candidates]);
   const ativosCount = useMemo(() => (state.candidates || []).filter(c => isAtivo(c.status)).length, [state.candidates]);
   const descartadosCount = useMemo(() => (state.candidates || []).filter(c => isDescartado(c.status)).length, [state.candidates]);
 
@@ -124,10 +126,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   React.useEffect(() => {
     if (candidateTabTouched.current) return;
     if (ativosCount > 0) setCandidateStatusTab('ativo');
+    else if (convocadosCount > 0) setCandidateStatusTab('convocado');
     else if (reservasCount > 0) setCandidateStatusTab('reserva');
     else if (descartadosCount > 0) setCandidateStatusTab('descartado');
     else setCandidateStatusTab('reserva');
-  }, [ativosCount, reservasCount, descartadosCount]);
+  }, [ativosCount, convocadosCount, reservasCount, descartadosCount]);
 
   const initialCandidateForm = {
     name: '',
@@ -172,6 +175,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
 
       const statusMatch = 
         candidateStatusTab === 'reserva' ? isReserva(c.status) :
+        candidateStatusTab === 'convocado' ? isConvocado(c.status) :
         candidateStatusTab === 'ativo' ? isAtivo(c.status) :
         isDescartado(c.status);
 
@@ -227,8 +231,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           phone: candidateForm.phone || null,
           address: candidateForm.address ? candidateForm.address.trim().toUpperCase() : null
         });
-      } else if (candId && (isDescartado(targetStatus) || isReserva(targetStatus))) {
-        // Se descartado ou movido para reserva e existia em employees, atualiza para inativo
+      } else if (candId && (isDescartado(targetStatus) || isReserva(targetStatus) || isConvocado(targetStatus))) {
+        // Se descartado, convocado ou movido para reserva e existia em employees, atualiza para inativo
         const existsInEmp = state.employees.some(e => e.id === candId);
         if (existsInEmp) {
           await dbSave('employees', {
@@ -241,6 +245,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
       await refreshData();
       candidateTabTouched.current = true;
       if (isAtivo(targetStatus)) setCandidateStatusTab('ativo');
+      else if (isConvocado(targetStatus)) setCandidateStatusTab('convocado');
       else if (isDescartado(targetStatus)) setCandidateStatusTab('descartado');
       else setCandidateStatusTab('reserva');
 
@@ -255,7 +260,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     }
   };
 
-  const handleChangeCandidateStatus = async (cand: Candidate, newStatus: 'ativo' | 'reserva' | 'descartado') => {
+  const handleChangeCandidateStatus = async (cand: Candidate, newStatus: 'ativo' | 'convocado' | 'reserva' | 'descartado') => {
     setIsLoading(true);
     try {
       const compId = cand.companyId || state.currentUser?.companyId || state.company?.id;
@@ -287,7 +292,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
       }
 
       await refreshData();
-      const label = newStatus === 'ativo' ? 'Ativos' : newStatus === 'reserva' ? 'Reservas' : 'Descartados / Arquivados';
+      const label =
+        newStatus === 'ativo' ? 'Ativos' :
+        newStatus === 'convocado' ? 'Convocados' :
+        newStatus === 'reserva' ? 'Reservas' :
+        'Descartados / Arquivados';
       notify(`${cand.name} movido para ${label}!`);
     } catch (err) {
       notify("Erro ao alterar status do candidato", "error");
@@ -300,6 +309,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     setEditingCandidateId(cand.id);
     let normalizedStatus: Candidate['status'] = 'reserva';
     if (isAtivo(cand.status)) normalizedStatus = 'ativo';
+    else if (isConvocado(cand.status)) normalizedStatus = 'convocado';
     else if (isDescartado(cand.status)) normalizedStatus = 'descartado';
 
     setCandidateForm({
@@ -1992,8 +2002,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         /* ABA: BANCO DE CANDIDATOS (CURRÍCULOS & TALENTOS PARA CONTRATAÇÃO)         */
         /* ========================================================================= */
         <div className="space-y-6 animate-in fade-in duration-300">
-          {/* Botões de Separação por Status: Ativos, Reservas e Descartados / Arquivados */}
-          <div className="bg-white p-2 rounded-[24px] border border-slate-200/90 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {/* Botões de Separação por Status: Ativos, Convocados, Reservas e Descartados / Arquivados */}
+          <div className="bg-white p-2 rounded-[24px] border border-slate-200/90 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <button
               type="button"
               onClick={() => {
@@ -2014,6 +2024,29 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 candidateStatusTab === 'ativo' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
               }`}>
                 {ativosCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('convocado');
+              }}
+              className={`px-4 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                candidateStatusTab === 'convocado'
+                  ? 'bg-amber-600 text-white shadow-md'
+                  : 'bg-slate-50 text-slate-600 hover:bg-amber-50 hover:text-amber-800'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <UserCheck size={16} className={candidateStatusTab === 'convocado' ? 'text-amber-100' : 'text-amber-600'} />
+                <span>Convocados</span>
+              </span>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                candidateStatusTab === 'convocado' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'
+              }`}>
+                {convocadosCount}
               </span>
             </button>
 
@@ -2064,8 +2097,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             </button>
           </div>
 
-          {/* 3 Cards Resumo: Reservas, Ativos e Descartados / Arquivados */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* 4 Cards Resumo: Ativos, Convocados, Reservas e Descartados / Arquivados */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Ativos */}
             <div 
               onClick={() => {
@@ -2092,7 +2125,33 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
             </div>
 
-            {/* Card 2: Reservas */}
+            {/* Card 2: Convocados */}
+            <div 
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('convocado');
+              }}
+              className={`p-5 rounded-[28px] border transition-all cursor-pointer select-none flex items-center justify-between ${
+                candidateStatusTab === 'convocado' 
+                  ? 'bg-amber-50/80 border-amber-400 shadow-sm ring-2 ring-amber-400/30' 
+                  : 'bg-white border-slate-200/80 shadow-xs hover:border-amber-300'
+              }`}
+            >
+              <div>
+                <span className="text-[9px] font-black uppercase text-amber-800 tracking-wider flex items-center gap-1.5">
+                  <UserCheck size={13} className="text-amber-600" /> Convocados
+                </span>
+                <p className="text-3xl font-black text-amber-950 mt-1">{convocadosCount}</p>
+                <p className="text-[9px] font-bold text-amber-700/80 uppercase mt-0.5">
+                  Chamados / Aguardando início
+                </p>
+              </div>
+              <div className="w-13 h-13 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <UserCheck size={24} />
+              </div>
+            </div>
+
+            {/* Card 3: Reservas */}
             <div 
               onClick={() => {
                 candidateTabTouched.current = true;
@@ -2118,7 +2177,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
             </div>
 
-            {/* Card 3: Descartados / Arquivados */}
+            {/* Card 4: Descartados / Arquivados */}
             <div 
               onClick={() => {
                 candidateTabTouched.current = true;
@@ -2189,9 +2248,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
               <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-2">
                 {candidateStatusTab === 'ativo' && <CheckCircle2 size={16} className="text-emerald-600"/>}
+                {candidateStatusTab === 'convocado' && <UserCheck size={16} className="text-amber-600"/>}
                 {candidateStatusTab === 'reserva' && <Users size={16} className="text-blue-600"/>}
                 {candidateStatusTab === 'descartado' && <Archive size={16} className="text-slate-500"/>}
                 {candidateStatusTab === 'ativo' && `Candidatos Ativos (${filteredCandidates.length})`}
+                {candidateStatusTab === 'convocado' && `Candidatos Convocados (${filteredCandidates.length})`}
                 {candidateStatusTab === 'reserva' && `Candidatos em Reserva (${filteredCandidates.length})`}
                 {candidateStatusTab === 'descartado' && `Candidatos Descartados / Arquivados (${filteredCandidates.length})`}
               </span>
@@ -2208,13 +2269,14 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 <div>
                   <h4 className="text-sm font-black text-slate-700 uppercase">
                     {candidateStatusTab === 'ativo' && 'Nenhum candidato ativo encontrado'}
+                    {candidateStatusTab === 'convocado' && 'Nenhum candidato convocado encontrado'}
                     {candidateStatusTab === 'reserva' && 'Nenhum candidato em reserva encontrado'}
                     {candidateStatusTab === 'descartado' && 'Nenhum candidato descartado / arquivado'}
                   </h4>
                   <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                     {candidateSearchText || candidateRoleFilter !== 'ALL'
                       ? 'Nenhum resultado corresponde à pesquisa ou cargo selecionado nesta categoria.'
-                      : 'Use os botões de status acima para alternar entre Ativos, Reservas e Descartados, ou cadastre um novo candidato.'}
+                      : 'Use os botões de status acima para alternar entre Ativos, Convocados, Reservas e Descartados, ou cadastre um novo candidato.'}
                   </p>
                 </div>
                 <button 
@@ -2233,6 +2295,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 {filteredCandidates.map(cand => {
                   const age = calculateAge(cand.birthDate);
                   const activeCand = isAtivo(cand.status);
+                  const convocadoCand = isConvocado(cand.status);
                   const reservaCand = isReserva(cand.status);
                   const descartadoCand = isDescartado(cand.status);
 
@@ -2257,6 +2320,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                               {activeCand && (
                                 <span className="text-[8px] font-black uppercase px-2.5 py-0.5 rounded-lg border bg-emerald-100 text-emerald-900 border-emerald-300 flex items-center gap-1">
                                   <CheckCircle2 size={11} className="text-emerald-700" /> ATIVO (NA FREQUÊNCIA)
+                                </span>
+                              )}
+                              {convocadoCand && (
+                                <span className="text-[8px] font-black uppercase px-2.5 py-0.5 rounded-lg border bg-amber-100 text-amber-900 border-amber-300 flex items-center gap-1">
+                                  <UserCheck size={11} className="text-amber-700" /> CONVOCADO
                                 </span>
                               )}
                               {reservaCand && (
@@ -2314,6 +2382,17 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                             >
                               <CheckCircle2 size={12} />
                               <span>Ativar</span>
+                            </button>
+                          )}
+                          {!convocadoCand && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeCandidateStatus(cand, 'convocado')}
+                              className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                              title="Mover candidato para Convocados"
+                            >
+                              <UserCheck size={12} />
+                              <span>Convocar</span>
                             </button>
                           )}
                           {!reservaCand && (
@@ -2920,6 +2999,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     onChange={e => setCandidateForm({...candidateForm, status: e.target.value as any})}
                   >
                     <option value="reserva">RESERVA (BANCO DE TALENTOS)</option>
+                    <option value="convocado">CONVOCADO (CHAMADO / AGUARDANDO)</option>
                     <option value="ativo">ATIVO (DISPONÍVEL NA FREQUÊNCIA DA EQUIPE)</option>
                     <option value="descartado">DESCARTADO / ARQUIVADO</option>
                   </select>

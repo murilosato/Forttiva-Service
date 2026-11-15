@@ -446,7 +446,7 @@ CREATE TABLE IF NOT EXISTS public.candidates (
     experience TEXT,
     observations TEXT,
     desired_role TEXT,
-    status TEXT DEFAULT 'banco_talentos', -- 'banco_talentos', 'em_analise', 'entrevistado', 'aprovado', 'contratado', 'descartado'
+    status TEXT DEFAULT 'banco_talentos', -- 'reserva', 'convocado', 'ativo', 'descartado', 'arquivado', 'banco_talentos', 'em_analise', 'entrevistado', 'aprovado', 'contratado'
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
