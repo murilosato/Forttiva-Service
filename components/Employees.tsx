@@ -92,9 +92,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   const [rhTab, setRhTab] = useState<'team' | 'inactive' | 'candidates'>('team');
   const [inactiveSearch, setInactiveSearch] = useState('');
 
-  // Busca e Filtros na Frequência da Equipe
+  // Busca e Controle de Dia Mobile na Frequência da Equipe
   const [attendanceSearch, setAttendanceSearch] = useState('');
   const [attendanceFilterType, setAttendanceFilterType] = useState<'all' | 'employees' | 'candidates'>('all');
+  const [selectedMobileDay, setSelectedMobileDay] = useState<number>(() => new Date().getDate());
 
   // Contadores de Colaboradores
   const inativosCount = useMemo(() => state.employees.filter(e => e.status === 'inactive').length, [state.employees]);
@@ -105,7 +106,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   const [editingCandidateId, setEditingCandidateId] = useState<string | null>(null);
   const [candidateToDelete, setCandidateToDelete] = useState<Candidate | null>(null);
   const [candidateSearchText, setCandidateSearchText] = useState('');
-  const [candidateStatusFilter, setCandidateStatusFilter] = useState<'ALL' | 'reserva' | 'ativo' | 'descartado'>('ALL');
+  const [candidateStatusTab, setCandidateStatusTab] = useState<'ativo' | 'reserva' | 'descartado'>('ativo');
+  const candidateTabTouched = useRef(false);
   const [candidateRoleFilter, setCandidateRoleFilter] = useState('ALL');
 
   // Classificadores dos 3 grupos de status solicitados: Reservas, Ativos e Descartados / Arquivados
@@ -113,10 +115,19 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   const isAtivo = (status?: string) => status === 'ativo' || status === 'aprovado' || status === 'contratado';
   const isDescartado = (status?: string) => status === 'descartado' || status === 'arquivado';
 
-  // Subtotais / Contadores dos 3 Cards
+  // Subtotais / Contadores dos 3 Status
   const reservasCount = useMemo(() => (state.candidates || []).filter(c => isReserva(c.status)).length, [state.candidates]);
   const ativosCount = useMemo(() => (state.candidates || []).filter(c => isAtivo(c.status)).length, [state.candidates]);
   const descartadosCount = useMemo(() => (state.candidates || []).filter(c => isDescartado(c.status)).length, [state.candidates]);
+
+  // Seleciona automaticamente o primeiro grupo com candidatos ao carregar, caso o usuário ainda não tenha clicado
+  React.useEffect(() => {
+    if (candidateTabTouched.current) return;
+    if (ativosCount > 0) setCandidateStatusTab('ativo');
+    else if (reservasCount > 0) setCandidateStatusTab('reserva');
+    else if (descartadosCount > 0) setCandidateStatusTab('descartado');
+    else setCandidateStatusTab('reserva');
+  }, [ativosCount, reservasCount, descartadosCount]);
 
   const initialCandidateForm = {
     name: '',
@@ -147,7 +158,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     return age >= 0 && age < 125 ? age : null;
   };
 
-  // Candidatos filtrados por pesquisa, status e função
+  // Candidatos filtrados pelo botão de status selecionado, pesquisa e função
   const filteredCandidates = useMemo(() => {
     const list = state.candidates || [];
     return list.filter(c => {
@@ -160,17 +171,15 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         (c.observations && c.observations.toLowerCase().includes(q));
 
       const statusMatch = 
-        candidateStatusFilter === 'ALL' ? true :
-        candidateStatusFilter === 'reserva' ? isReserva(c.status) :
-        candidateStatusFilter === 'ativo' ? isAtivo(c.status) :
-        candidateStatusFilter === 'descartado' ? isDescartado(c.status) :
-        c.status === candidateStatusFilter;
+        candidateStatusTab === 'reserva' ? isReserva(c.status) :
+        candidateStatusTab === 'ativo' ? isAtivo(c.status) :
+        isDescartado(c.status);
 
       const roleMatch = candidateRoleFilter === 'ALL' || c.desiredRole === candidateRoleFilter;
 
       return nameMatch && statusMatch && roleMatch;
     });
-  }, [state.candidates, candidateSearchText, candidateStatusFilter, candidateRoleFilter]);
+  }, [state.candidates, candidateSearchText, candidateStatusTab, candidateRoleFilter]);
 
   const handleSaveCandidate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,15 +220,15 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           id: candId,
           companyId: state.currentUser.companyId,
           name: candidateForm.name.trim().toUpperCase(),
-          role: candidateForm.desiredRole ? candidateForm.desiredRole.trim().toUpperCase() : 'CANDIDATO ATIVO',
+          role: candidateForm.desiredRole ? candidateForm.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
           status: 'active',
           defaultValue: 120,
           paymentModality: 'DIARIA',
           phone: candidateForm.phone || null,
           address: candidateForm.address ? candidateForm.address.trim().toUpperCase() : null
         });
-      } else if (candId && isDescartado(targetStatus)) {
-        // Se descartado e existia em employees, atualiza para inativo
+      } else if (candId && (isDescartado(targetStatus) || isReserva(targetStatus))) {
+        // Se descartado ou movido para reserva e existia em employees, atualiza para inativo
         const existsInEmp = state.employees.some(e => e.id === candId);
         if (existsInEmp) {
           await dbSave('employees', {
@@ -230,12 +239,58 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
       }
 
       await refreshData();
+      candidateTabTouched.current = true;
+      if (isAtivo(targetStatus)) setCandidateStatusTab('ativo');
+      else if (isDescartado(targetStatus)) setCandidateStatusTab('descartado');
+      else setCandidateStatusTab('reserva');
+
       setShowCandidateModal(false);
       setEditingCandidateId(null);
       setCandidateForm(initialCandidateForm);
       notify(editingCandidateId ? "Candidato atualizado com sucesso!" : "Candidato registrado no banco de dados!");
     } catch (err) {
       notify("Erro ao salvar candidato", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleChangeCandidateStatus = async (cand: Candidate, newStatus: 'ativo' | 'reserva' | 'descartado') => {
+    setIsLoading(true);
+    try {
+      const compId = cand.companyId || state.currentUser?.companyId || state.company?.id;
+      if (!compId) throw new Error("Empresa não identificada");
+
+      await dbSave('candidates', {
+        id: cand.id,
+        status: newStatus
+      });
+
+      const existingEmp = state.employees.find(e => e.id === cand.id);
+      if (newStatus === 'ativo') {
+        await dbSave('employees', {
+          id: cand.id,
+          companyId: compId,
+          name: cand.name.trim().toUpperCase(),
+          role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
+          status: 'active',
+          defaultValue: existingEmp?.defaultValue && existingEmp.defaultValue > 0 ? existingEmp.defaultValue : 120,
+          paymentModality: 'DIARIA',
+          phone: cand.phone || null,
+          address: cand.address ? cand.address.trim().toUpperCase() : null
+        });
+      } else if (existingEmp) {
+        await dbSave('employees', {
+          id: cand.id,
+          status: 'inactive'
+        });
+      }
+
+      await refreshData();
+      const label = newStatus === 'ativo' ? 'Ativos' : newStatus === 'reserva' ? 'Reservas' : 'Descartados / Arquivados';
+      notify(`${cand.name} movido para ${label}!`);
+    } catch (err) {
+      notify("Erro ao alterar status do candidato", "error");
     } finally {
       setIsLoading(false);
     }
@@ -308,7 +363,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               id: cand.id,
               companyId: cand.companyId || compId,
               name: cand.name.trim().toUpperCase(),
-              role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'CANDIDATO ATIVO',
+              role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
               status: 'active',
               defaultValue: 120,
               paymentModality: 'DIARIA',
@@ -360,9 +415,9 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             id: cand.id,
             companyId: cand.companyId || compId,
             name: cand.name.trim().toUpperCase(),
-            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'CANDIDATO ATIVO',
+            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
             status: 'active',
-            defaultValue: 0,
+            defaultValue: 120,
             paymentModality: 'DIARIA',
             phone: cand.phone || null,
             address: cand.address ? cand.address.trim().toUpperCase() : null
@@ -371,9 +426,9 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             id: cand.id,
             companyId: cand.companyId || compId,
             name: cand.name.trim().toUpperCase(),
-            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'CANDIDATO ATIVO',
+            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
             status: 'active',
-            defaultValue: 0,
+            defaultValue: 120,
             paymentModality: 'DIARIA',
             phone: cand.phone || undefined,
             address: cand.address || undefined
@@ -473,6 +528,114 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     } catch (e: any) { 
       console.error("Erro detalhado ao sincronizar presença:", e);
       notify("Erro ao sincronizar presença: " + (e?.message || "Tente novamente"), "error"); 
+    } finally {
+      savingKeys.current.delete(key);
+    }
+  };
+
+  // Definição direta de presença (usada nos botões rápidos no celular)
+  const handleSetAttendance = async (empId: string, date: string, targetStatus: 'present' | 'partial' | 'absent') => {
+    const compId = state.currentUser?.companyId || state.company?.id || '00000000-0000-0000-0000-000000000001';
+    let emp = state.employees.find(e => e.id === empId);
+
+    if (!emp) {
+      const cand = (state.candidates || []).find(c => c.id === empId);
+      if (cand && isAtivo(cand.status)) {
+        try {
+          await dbSave('employees', {
+            id: cand.id,
+            companyId: cand.companyId || compId,
+            name: cand.name.trim().toUpperCase(),
+            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
+            status: 'active',
+            defaultValue: 120,
+            paymentModality: 'DIARIA',
+            phone: cand.phone || null,
+            address: cand.address ? cand.address.trim().toUpperCase() : null
+          });
+          emp = {
+            id: cand.id,
+            companyId: cand.companyId || compId,
+            name: cand.name.trim().toUpperCase(),
+            role: cand.desiredRole ? cand.desiredRole.trim().toUpperCase() : 'OPERACIONAL',
+            status: 'active',
+            defaultValue: 120,
+            paymentModality: 'DIARIA',
+            phone: cand.phone || undefined,
+            address: cand.address || undefined
+          };
+          setState(prev => ({
+            ...prev,
+            employees: [...prev.employees.filter(e => e.id !== cand.id), emp!]
+          }));
+        } catch (err) {
+          notify("Erro ao preparar cadastro do colaborador para frequência", "error");
+          return;
+        }
+      }
+    }
+
+    if (!emp) return notify("Colaborador não localizado", "error");
+    if (emp.status === 'inactive') return notify("Não é possível lançar frequência para inativos", "error");
+
+    const key = `${empId}_${date}`;
+    if (savingKeys.current.has(key)) return;
+    savingKeys.current.add(key);
+
+    try {
+      const allExisting = state.attendanceRecords.filter(r => r.employeeId === empId && r.date === date);
+      const existing = allExisting[0];
+
+      if (allExisting.length > 1) {
+        try {
+          await Promise.all(allExisting.slice(1).map(r => dbDelete('attendance_records', r.id)));
+        } catch (err) {}
+      }
+
+      if (emp.paymentModality === 'CLT') {
+        const virtualStatus = existing ? getVirtualStatus(existing) : 'present';
+        const cleanObs = (existing?.discountObservation || '').replace(/^\[(AT|FJ|FE)\]\s*/, '');
+        setPointForm({
+          clockIn: existing?.clockIn || emp.startTime || '08:00',
+          breakStart: existing?.breakStart || emp.breakStart || '12:00',
+          breakEnd: existing?.breakEnd || emp.breakEnd || '13:00',
+          clockOut: existing?.clockOut || emp.endTime || '17:00',
+          status: virtualStatus,
+          observation: cleanObs
+        });
+        setShowTimeModal({ emp, date, record: existing });
+        savingKeys.current.delete(key);
+        return;
+      }
+
+      const targetCompanyId = emp.companyId || compId;
+      const dailyRate = Number(emp.defaultValue) > 0 ? Number(emp.defaultValue) : 120;
+
+      if (Number(emp.defaultValue) <= 0 && emp.paymentModality === 'DIARIA') {
+        try {
+          await dbSave('employees', { id: emp.id, defaultValue: dailyRate });
+        } catch (err) {}
+      }
+
+      // Se tocar no mesmo status já marcado, limpa o registro daquele dia
+      if (existing && existing.status === targetStatus) {
+        await dbDelete('attendance_records', existing.id);
+      } else {
+        const value = targetStatus === 'present' ? dailyRate : targetStatus === 'partial' ? dailyRate / 2 : 0;
+        await dbSave('attendance_records', {
+          ...(existing || {}),
+          companyId: targetCompanyId,
+          employeeId: empId,
+          date,
+          status: targetStatus,
+          value,
+          paymentStatus: existing?.paymentStatus || 'pendente'
+        });
+      }
+
+      await refreshData();
+    } catch (e: any) {
+      notify("Erro ao salvar presença: " + (e?.message || "Tente novamente"), "error");
     } finally {
       savingKeys.current.delete(key);
     }
@@ -795,9 +958,9 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             id: cand.id,
             companyId: cand.companyId || state.currentUser?.companyId || '',
             name: cand.name,
-            role: cand.desiredRole || 'CANDIDATO ATIVO',
+            role: cand.desiredRole || 'OPERACIONAL',
             status: 'active',
-            defaultValue: 0,
+            defaultValue: 120,
             paymentModality: 'DIARIA',
             isCandidate: true,
             phone: cand.phone,
@@ -830,7 +993,34 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   };
 
   const handleCurrentMonth = () => {
-    setCurrentCalendarDate(new Date());
+    const now = new Date();
+    setCurrentCalendarDate(now);
+    setSelectedMobileDay(now.getDate());
+  };
+
+  const clampedMobileDay = Math.min(selectedMobileDay, daysInMonth);
+  const selectedMobileDateStr = `${currentCalendarDate.getFullYear()}-${String(currentCalendarDate.getMonth() + 1).padStart(2, '0')}-${String(clampedMobileDay).padStart(2, '0')}`;
+  const selectedMobileDateObj = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth(), clampedMobileDay);
+
+  const handlePrevMobileDay = () => {
+    if (clampedMobileDay > 1) {
+      setSelectedMobileDay(clampedMobileDay - 1);
+    } else {
+      const prevMonthDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() - 1, 1);
+      const lastDayPrevMonth = new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth() + 1, 0).getDate();
+      setCurrentCalendarDate(prevMonthDate);
+      setSelectedMobileDay(lastDayPrevMonth);
+    }
+  };
+
+  const handleNextMobileDay = () => {
+    if (clampedMobileDay < daysInMonth) {
+      setSelectedMobileDay(clampedMobileDay + 1);
+    } else {
+      const nextMonthDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + 1, 1);
+      setCurrentCalendarDate(nextMonthDate);
+      setSelectedMobileDay(1);
+    }
   };
 
   // Cálculos de Resumo Financeiro do Mês Visualizado - Fechamento do Mês
@@ -844,7 +1034,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           id: c.id,
           companyId: c.companyId || state.currentUser?.companyId || '',
           name: c.name,
-          role: c.desiredRole || 'CANDIDATO ATIVO',
+          role: c.desiredRole || 'OPERACIONAL',
           status: isAtivo(c.status) ? 'active' : 'inactive',
           defaultValue: 120,
           paymentModality: 'DIARIA'
@@ -1088,7 +1278,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             <button 
               onClick={() => {
                 setEditingCandidateId(null);
-                setCandidateForm(initialCandidateForm);
+                setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                 setShowCandidateModal(true);
               }} 
               className="w-full sm:w-auto bg-[#16462d] text-white px-5 py-2.5 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-[#23633c] transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0"
@@ -1204,13 +1394,13 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           </div>
 
           <div className="bg-white rounded-[32px] border border-slate-200 shadow-sm overflow-hidden animate-in fade-in duration-300">
-            {/* Barra de Busca e Filtro de Frequência (Colaboradores e Candidatos Ativos) */}
-            <div className="p-4 md:p-5 border-b bg-slate-50/70 flex flex-col md:flex-row items-center justify-between gap-3">
-              <div className="relative w-full md:w-96">
+            {/* Barra de Busca na Frequência */}
+            <div className="p-4 md:p-5 border-b bg-slate-50/70 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:w-96">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                 <input 
                   type="text"
-                  placeholder="PESQUISAR NA FREQUÊNCIA (COLABORADORES OU CANDIDATOS ATIVOS)..."
+                  placeholder="PESQUISAR COLABORADOR NA FREQUÊNCIA..."
                   value={attendanceSearch}
                   onChange={e => setAttendanceSearch(e.target.value)}
                   className="w-full bg-white border-2 border-slate-200 pl-10 pr-9 py-2.5 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#16462d] transition-all placeholder:text-slate-400 shadow-xs"
@@ -1227,46 +1417,14 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 )}
               </div>
 
-              {/* Filtro Rápido: Todos, Candidatos Ativos e Equipe Efetiva */}
-              <div className="flex items-center gap-2 self-start md:self-auto flex-wrap w-full md:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setAttendanceFilterType('all')}
-                  className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${
-                    attendanceFilterType === 'all' 
-                      ? 'bg-[#0c2a1c] text-white shadow-xs' 
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  Todos ({roster.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAttendanceFilterType('candidates')}
-                  className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase transition-all flex items-center gap-1.5 ${
-                    attendanceFilterType === 'candidates' 
-                      ? 'bg-emerald-600 text-white shadow-xs' 
-                      : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50'
-                  }`}
-                >
-                  <Sparkles size={12} />
-                  Candidatos Ativos ({roster.filter(m => m.isCandidate).length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAttendanceFilterType('employees')}
-                  className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${
-                    attendanceFilterType === 'employees' 
-                      ? 'bg-[#16462d] text-white shadow-xs' 
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  Equipe Efetiva ({roster.filter(m => !m.isCandidate).length})
-                </button>
+              <div className="flex items-center justify-between sm:justify-end gap-2">
+                <span className="text-[9px] font-black uppercase text-slate-500 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+                  Equipe na Grade: {filteredEmployees.length}
+                </span>
               </div>
             </div>
 
-            <div className="p-4 md:p-6 border-b bg-slate-50 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="p-4 md:p-6 border-b bg-slate-50 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
               <div className="flex items-center gap-3">
                 <button onClick={handlePrevMonth} className="p-2 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-colors" title="Mês Anterior"><ChevronLeft size={18} /></button>
                 <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-900">{currentCalendarDate.toLocaleString('pt-BR', { month: 'long', year: 'numeric' }).toUpperCase()}</h3>
@@ -1274,7 +1432,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
               
               {/* Legenda Atualizada: Apenas Presença, Falta e Meia Diária com suas letras e cores */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Legenda:</span>
                  <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-xl">
                    <span className="w-5 h-5 rounded-md bg-emerald-500 text-white font-black flex items-center justify-center text-[10px] shadow-xs">P</span>
@@ -1290,12 +1448,245 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                  </div>
               </div>
             </div>
-            
-            <div className="overflow-x-auto scrollbar-hide">
+
+            {/* ========================================================================= */}
+            {/* VISUALIZAÇÃO MOBILE (CELULAR): LANÇAMENTO RÁPIDO POR DIA COM TOQUE ÚNICO */}
+            {/* ========================================================================= */}
+            <div className="block md:hidden">
+              {/* Seletor de Dia no Celular */}
+              <div className="p-4 bg-slate-50/90 border-b border-slate-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePrevMobileDay}
+                    className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700 active:scale-95 shadow-xs"
+                    title="Dia anterior"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+
+                  <div className="text-center flex-1 min-w-0">
+                    <span className="text-[9px] font-black uppercase text-[#4b6f34] tracking-widest block">
+                      Lançar Presença do Dia
+                    </span>
+                    <p className="text-xs font-black uppercase text-slate-900 truncate">
+                      {selectedMobileDateObj.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'long' })}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleNextMobileDay}
+                    className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-700 active:scale-95 shadow-xs"
+                    title="Próximo dia"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+
+                {/* Faixa horizontal rolável de dias do mês */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+                  {calendarDays.map(day => {
+                    const dateStr = `${currentCalendarDate.getFullYear()}-${String(currentCalendarDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const isSelected = day === clampedMobileDay;
+                    const isToday = dateStr === new Date().toISOString().split('T')[0];
+                    const hasAnyRecord = state.attendanceRecords.some(r => r.date === dateStr);
+                    const weekdayShort = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth(), day)
+                      .toLocaleDateString('pt-BR', { weekday: 'short' })
+                      .replace('.', '')
+                      .slice(0, 3)
+                      .toUpperCase();
+
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => setSelectedMobileDay(day)}
+                        className={`min-w-[44px] py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center transition-all shrink-0 cursor-pointer active:scale-95 ${
+                          isSelected
+                            ? 'bg-[#0c2a1c] text-white border-[#0c2a1c] shadow-md'
+                            : isToday
+                            ? 'bg-blue-50 text-blue-700 border-blue-300 font-black'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        <span className={`text-[8px] font-bold uppercase ${isSelected ? 'text-[#9bb779]' : 'text-slate-400'}`}>
+                          {weekdayShort}
+                        </span>
+                        <span className="text-xs font-black leading-tight">{day}</span>
+                        <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
+                          hasAnyRecord ? (isSelected ? 'bg-[#9bb779]' : 'bg-emerald-500') : 'bg-transparent'
+                        }`} />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Resumo do dia selecionado */}
+                {(() => {
+                  const dayRecords = state.attendanceRecords.filter(r => r.date === selectedMobileDateStr);
+                  const pDay = dayRecords.filter(r => getVirtualStatus(r) === 'present').length;
+                  const halfDay = dayRecords.filter(r => getVirtualStatus(r) === 'partial').length;
+                  const fDay = dayRecords.filter(r => getVirtualStatus(r) === 'absent').length;
+                  return (
+                    <div className="flex items-center justify-between text-[9px] font-black uppercase text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200/80">
+                      <span className="text-emerald-700">Presenças: {pDay}</span>
+                      <span className="text-amber-700">Meias: {halfDay}</span>
+                      <span className="text-rose-700">Faltas: {fDay}</span>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Cards Mobile dos Colaboradores */}
+              {filteredEmployees.length === 0 ? (
+                <div className="p-8 text-center text-xs font-bold text-slate-400 uppercase">
+                  Nenhum colaborador localizado para a pesquisa aplicada.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {filteredEmployees.map(emp => {
+                    const stats = getEmployeeMonthStats(emp);
+                    const att = state.attendanceRecords.find(r => r.employeeId === emp.id && r.date === selectedMobileDateStr);
+                    const virtualStatus = att ? getVirtualStatus(att) : null;
+
+                    return (
+                      <div key={emp.id} className={`p-4 space-y-3 bg-white ${emp.status === 'inactive' ? 'opacity-60' : ''}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1" onClick={() => setSelectedEmployeeFinance(emp)}>
+                            <h4 className={`text-xs font-black uppercase leading-snug break-words flex items-center gap-1.5 ${emp.status === 'inactive' ? 'text-slate-400 line-through' : 'text-slate-900'}`}>
+                              {emp.paymentModality === 'CLT' && <Clock size={12} className="text-blue-500 shrink-0" />}
+                              <span>{emp.name}</span>
+                            </h4>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{emp.role}</p>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                              <span className="text-[9px] font-black bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                                Diária: {formatMoney(stats.dailyRate)}
+                              </span>
+                              <span className="text-[9px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                Mês: {stats.totalDaysWorked > 0 ? stats.totalDaysWorked.toFixed(1).replace('.0', '') : '0'}d • {formatMoney(stats.totalVal)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedEmployeeFinance(emp)}
+                              className="p-2 bg-slate-100 text-slate-600 hover:text-blue-600 rounded-xl"
+                              title="Extrato / Ficha"
+                            >
+                              <Wallet size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(emp)}
+                              className="p-2 bg-slate-100 text-blue-600 rounded-xl"
+                              title="Editar Colaborador"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmStatusToggle(emp)}
+                              className={`p-2 bg-slate-100 rounded-xl ${emp.status === 'active' ? 'text-rose-500' : 'text-emerald-600'}`}
+                              title={emp.status === 'active' ? 'Desativar' : 'Ativar'}
+                            >
+                              <Power size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {emp.paymentModality === 'CLT' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleAttendance(emp.id, selectedMobileDateStr)}
+                            className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-2 ${
+                              att
+                                ? 'bg-[#0c2a1c] text-white border-[#0c2a1c]'
+                                : 'bg-slate-50 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            <Clock size={14} />
+                            <span>
+                              {att
+                                ? `Ponto Registrado (${getAttendanceLabel(att, emp)}) • Toque para editar`
+                                : 'Registrar Ponto / Presença'}
+                            </span>
+                          </button>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <div className="grid grid-cols-3 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleSetAttendance(emp.id, selectedMobileDateStr, 'present')}
+                                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[10px] uppercase flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                                  virtualStatus === 'present'
+                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                    : 'bg-emerald-50/70 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                }`}
+                              >
+                                <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
+                                  virtualStatus === 'present' ? 'bg-white/20 text-white' : 'bg-emerald-600 text-white'
+                                }`}>P</span>
+                                <span>Presença</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSetAttendance(emp.id, selectedMobileDateStr, 'partial')}
+                                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[10px] uppercase flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                                  virtualStatus === 'partial'
+                                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                                    : 'bg-amber-50/70 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                }`}
+                              >
+                                <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
+                                  virtualStatus === 'partial' ? 'bg-white/20 text-white' : 'bg-amber-500 text-white'
+                                }`}>½</span>
+                                <span>Meia</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSetAttendance(emp.id, selectedMobileDateStr, 'absent')}
+                                className={`py-2.5 px-2 rounded-2xl border-2 font-black text-[10px] uppercase flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                                  virtualStatus === 'absent'
+                                    ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+                                    : 'bg-rose-50/70 text-rose-800 border-rose-200 hover:bg-rose-100'
+                                }`}
+                              >
+                                <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
+                                  virtualStatus === 'absent' ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'
+                                }`}>F</span>
+                                <span>Falta</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Rodapé Resumo Mobile */}
+              <div className="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[10px] font-black uppercase text-slate-800">
+                <span>Total Equipe ({filteredEmployees.length})</span>
+                <span className="text-emerald-900">
+                  {monthSummary.totalDiasEquipe} dias • {formatMoney(monthSummary.total)}
+                </span>
+              </div>
+            </div>
+
+            {/* ========================================================================= */}
+            {/* VISUALIZAÇÃO DESKTOP: GRADE COMPLETA DO MÊS                               */}
+            {/* ========================================================================= */}
+            <div className="hidden md:block overflow-x-auto scrollbar-hide">
               <table className="w-full min-w-[1250px] border-collapse">
                 <thead className="bg-slate-50 text-[9px] font-black text-slate-400 uppercase border-b">
                   <tr>
-                    <th className="sticky left-0 z-20 bg-slate-50 p-3 md:p-4 text-left border-r shadow-[4px_0_10px_-4px_rgba(0,0,0,0.1)] min-w-[140px] md:min-w-[220px]">Colaborador</th>
+                    <th className="sticky left-0 z-20 bg-slate-50 p-3 md:p-4 text-left border-r shadow-[4px_0_10px_-4px_rgba(0,0,0,0.1)] min-w-[180px] md:min-w-[220px]">Colaborador</th>
                     {calendarDays.map(day => {
                        const dateStr = `${currentCalendarDate.getFullYear()}-${String(currentCalendarDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                        const isToday = dateStr === new Date().toISOString().split('T')[0];
@@ -1321,7 +1712,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   {filteredEmployees.length === 0 ? (
                     <tr>
                       <td colSpan={calendarDays.length + 8} className="p-8 text-center text-xs font-bold text-slate-400 uppercase">
-                        Nenhum colaborador ou candidato ativo localizado para o filtro aplicado.
+                        Nenhum colaborador localizado para o filtro aplicado.
                       </td>
                     </tr>
                   ) : filteredEmployees.map(emp => {
@@ -1334,11 +1725,6 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                               <p onClick={() => setSelectedEmployeeFinance(emp)} className={`text-[9px] md:text-[10px] font-black uppercase truncate flex items-center gap-1 cursor-pointer hover:text-blue-600 transition-colors ${emp.status === 'inactive' ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
                                 {emp.paymentModality === 'CLT' && <Clock size={10} className="text-blue-500" />}
                                 {emp.name}
-                                {emp.isCandidate && (
-                                  <span className="ml-1.5 px-1.5 py-0.5 rounded-md text-[7px] font-black uppercase bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
-                                    Candidato Ativo
-                                  </span>
-                                )}
                               </p>
                               <p className="text-[7px] md:text-[8px] text-slate-400 font-bold uppercase truncate">{emp.role}</p>
                             </div>
@@ -1606,36 +1992,88 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         /* ABA: BANCO DE CANDIDATOS (CURRÍCULOS & TALENTOS PARA CONTRATAÇÃO)         */
         /* ========================================================================= */
         <div className="space-y-6 animate-in fade-in duration-300">
-          {/* 3 Cards Solicitados: Reservas, Ativos e Descartados / Arquivados */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Card 1: Reservas */}
-            <div 
-              onClick={() => setCandidateStatusFilter(candidateStatusFilter === 'reserva' ? 'ALL' : 'reserva')}
-              className={`p-5 rounded-[28px] border transition-all cursor-pointer select-none flex items-center justify-between ${
-                candidateStatusFilter === 'reserva' 
-                  ? 'bg-blue-50/70 border-blue-400 shadow-sm ring-2 ring-blue-400/30' 
-                  : 'bg-white border-slate-200/80 shadow-xs hover:border-blue-300'
+          {/* Botões de Separação por Status: Ativos, Reservas e Descartados / Arquivados */}
+          <div className="bg-white p-2 rounded-[24px] border border-slate-200/90 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('ativo');
+              }}
+              className={`px-4 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                candidateStatusTab === 'ativo'
+                  ? 'bg-emerald-700 text-white shadow-md'
+                  : 'bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'
               }`}
             >
-              <div>
-                <span className="text-[9px] font-black uppercase text-blue-700 tracking-wider flex items-center gap-1.5">
-                  <Users size={13} /> Reservas
-                </span>
-                <p className="text-3xl font-black text-slate-900 mt-1">{reservasCount}</p>
-                <p className="text-[9px] font-bold text-slate-400 uppercase mt-0.5">
-                  Banco de talentos & disponíveis
-                </p>
-              </div>
-              <div className="w-13 h-13 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <Users size={24} />
-              </div>
-            </div>
+              <span className="flex items-center gap-2">
+                <CheckCircle2 size={16} className={candidateStatusTab === 'ativo' ? 'text-emerald-200' : 'text-emerald-600'} />
+                <span>Ativos</span>
+              </span>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                candidateStatusTab === 'ativo' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                {ativosCount}
+              </span>
+            </button>
 
-            {/* Card 2: Ativos */}
+            <button
+              type="button"
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('reserva');
+              }}
+              className={`px-4 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                candidateStatusTab === 'reserva'
+                  ? 'bg-blue-700 text-white shadow-md'
+                  : 'bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-800'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Users size={16} className={candidateStatusTab === 'reserva' ? 'text-blue-200' : 'text-blue-600'} />
+                <span>Reservas</span>
+              </span>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                candidateStatusTab === 'reserva' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800'
+              }`}>
+                {reservasCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('descartado');
+              }}
+              className={`px-4 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer ${
+                candidateStatusTab === 'descartado'
+                  ? 'bg-slate-800 text-white shadow-md'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Archive size={16} className={candidateStatusTab === 'descartado' ? 'text-slate-300' : 'text-slate-500'} />
+                <span>Descartados / Arquivados</span>
+              </span>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                candidateStatusTab === 'descartado' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {descartadosCount}
+              </span>
+            </button>
+          </div>
+
+          {/* 3 Cards Resumo: Reservas, Ativos e Descartados / Arquivados */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Card 1: Ativos */}
             <div 
-              onClick={() => setCandidateStatusFilter(candidateStatusFilter === 'ativo' ? 'ALL' : 'ativo')}
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('ativo');
+              }}
               className={`p-5 rounded-[28px] border transition-all cursor-pointer select-none flex items-center justify-between ${
-                candidateStatusFilter === 'ativo' 
+                candidateStatusTab === 'ativo' 
                   ? 'bg-emerald-50/80 border-emerald-400 shadow-sm ring-2 ring-emerald-400/30' 
                   : 'bg-white border-slate-200/80 shadow-xs hover:border-emerald-300'
               }`}
@@ -1654,11 +2092,40 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
             </div>
 
+            {/* Card 2: Reservas */}
+            <div 
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('reserva');
+              }}
+              className={`p-5 rounded-[28px] border transition-all cursor-pointer select-none flex items-center justify-between ${
+                candidateStatusTab === 'reserva' 
+                  ? 'bg-blue-50/70 border-blue-400 shadow-sm ring-2 ring-blue-400/30' 
+                  : 'bg-white border-slate-200/80 shadow-xs hover:border-blue-300'
+              }`}
+            >
+              <div>
+                <span className="text-[9px] font-black uppercase text-blue-700 tracking-wider flex items-center gap-1.5">
+                  <Users size={13} /> Reservas
+                </span>
+                <p className="text-3xl font-black text-slate-900 mt-1">{reservasCount}</p>
+                <p className="text-[9px] font-bold text-slate-400 uppercase mt-0.5">
+                  Banco de talentos & disponíveis
+                </p>
+              </div>
+              <div className="w-13 h-13 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <Users size={24} />
+              </div>
+            </div>
+
             {/* Card 3: Descartados / Arquivados */}
             <div 
-              onClick={() => setCandidateStatusFilter(candidateStatusFilter === 'descartado' ? 'ALL' : 'descartado')}
+              onClick={() => {
+                candidateTabTouched.current = true;
+                setCandidateStatusTab('descartado');
+              }}
               className={`p-5 rounded-[28px] border transition-all cursor-pointer select-none flex items-center justify-between ${
-                candidateStatusFilter === 'descartado' 
+                candidateStatusTab === 'descartado' 
                   ? 'bg-slate-100 border-slate-400 shadow-sm ring-2 ring-slate-400/30' 
                   : 'bg-white border-slate-200/80 shadow-xs hover:border-slate-300'
               }`}
@@ -1678,7 +2145,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             </div>
           </div>
 
-          {/* Barra de Filtros e Pesquisa */}
+          {/* Barra de Pesquisa e Cargo */}
           <div className="bg-white p-5 rounded-[28px] border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="relative w-full md:w-96">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -1692,18 +2159,6 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-              {/* Filtro por Status: Reservas, Ativos, Descartados / Arquivados */}
-              <select 
-                value={candidateStatusFilter}
-                onChange={e => setCandidateStatusFilter(e.target.value as any)}
-                className="bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#16462d]"
-              >
-                <option value="ALL">TODOS OS STATUS ({(state.candidates || []).length})</option>
-                <option value="reserva">RESERVAS ({reservasCount})</option>
-                <option value="ativo">ATIVOS ({ativosCount})</option>
-                <option value="descartado">DESCARTADOS / ARQUIVADOS ({descartadosCount})</option>
-              </select>
-
               {/* Filtro por Cargo */}
               <select 
                 value={candidateRoleFilter}
@@ -1719,7 +2174,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <button 
                 onClick={() => {
                   setEditingCandidateId(null);
-                  setCandidateForm(initialCandidateForm);
+                  setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                   setShowCandidateModal(true);
                 }}
                 className="bg-[#16462d] hover:bg-[#23633c] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95"
@@ -1729,12 +2184,16 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
             </div>
           </div>
 
-          {/* Lista / Tabela de Candidatos */}
+          {/* Lista / Tabela de Candidatos Separada pelo Botão de Status */}
           <div className="bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                <Users size={16} className="text-[#16462d]"/> 
-                Candidatos Cadastrados ({filteredCandidates.length})
+            <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-wrap justify-between items-center gap-2">
+              <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-2">
+                {candidateStatusTab === 'ativo' && <CheckCircle2 size={16} className="text-emerald-600"/>}
+                {candidateStatusTab === 'reserva' && <Users size={16} className="text-blue-600"/>}
+                {candidateStatusTab === 'descartado' && <Archive size={16} className="text-slate-500"/>}
+                {candidateStatusTab === 'ativo' && `Candidatos Ativos (${filteredCandidates.length})`}
+                {candidateStatusTab === 'reserva' && `Candidatos em Reserva (${filteredCandidates.length})`}
+                {candidateStatusTab === 'descartado' && `Candidatos Descartados / Arquivados (${filteredCandidates.length})`}
               </span>
               <span className="text-[9px] font-bold text-slate-400 uppercase">
                 Idade calculada automaticamente a partir da data de nascimento
@@ -1747,22 +2206,26 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   <UserRoundSearch size={32} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-black text-slate-700 uppercase">Nenhum candidato encontrado</h4>
+                  <h4 className="text-sm font-black text-slate-700 uppercase">
+                    {candidateStatusTab === 'ativo' && 'Nenhum candidato ativo encontrado'}
+                    {candidateStatusTab === 'reserva' && 'Nenhum candidato em reserva encontrado'}
+                    {candidateStatusTab === 'descartado' && 'Nenhum candidato descartado / arquivado'}
+                  </h4>
                   <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                    {candidateSearchText || candidateStatusFilter !== 'ALL' || candidateRoleFilter !== 'ALL'
-                      ? 'Nenhum resultado corresponde aos filtros aplicados. Tente limpar os filtros de busca.'
-                      : 'Cadastre candidatos com dados de nascimento, endereço e experiência profissional para formar seu banco de talentos.'}
+                    {candidateSearchText || candidateRoleFilter !== 'ALL'
+                      ? 'Nenhum resultado corresponde à pesquisa ou cargo selecionado nesta categoria.'
+                      : 'Use os botões de status acima para alternar entre Ativos, Reservas e Descartados, ou cadastre um novo candidato.'}
                   </p>
                 </div>
                 <button 
                   onClick={() => {
                     setEditingCandidateId(null);
-                    setCandidateForm(initialCandidateForm);
+                    setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                     setShowCandidateModal(true);
                   }}
                   className="bg-[#0c2a1c] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#16462d] transition-all"
                 >
-                  <Plus size={15} className="inline mr-1"/> Cadastrar Primeiro Candidato
+                  <Plus size={15} className="inline mr-1"/> Cadastrar Candidato
                 </button>
               </div>
             ) : (
@@ -1841,6 +2304,41 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
 
                         {/* Botões de Ação do Candidato */}
                         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+                          {/* Botões rápidos de mudança de status */}
+                          {!activeCand && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeCandidateStatus(cand, 'ativo')}
+                              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                              title="Mover candidato para Ativos (disponível na frequência)"
+                            >
+                              <CheckCircle2 size={12} />
+                              <span>Ativar</span>
+                            </button>
+                          )}
+                          {!reservaCand && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeCandidateStatus(cand, 'reserva')}
+                              className="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                              title="Mover candidato para Reservas"
+                            >
+                              <Users size={12} />
+                              <span>Reserva</span>
+                            </button>
+                          )}
+                          {!descartadoCand && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeCandidateStatus(cand, 'descartado')}
+                              className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                              title="Mover candidato para Descartados / Arquivados"
+                            >
+                              <Archive size={12} />
+                              <span>Descartar</span>
+                            </button>
+                          )}
+
                           {/* Atalho para Lançar Frequência caso o Candidato esteja Ativo */}
                           {activeCand && (
                             <button
