@@ -2707,17 +2707,22 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-[250] flex items-center justify-center p-0 md:p-4 overflow-hidden">
           <div className="bg-white rounded-none md:rounded-[40px] w-full max-w-5xl h-full md:h-[90vh] flex flex-col shadow-2xl border border-slate-100 animate-in zoom-in-95 overflow-hidden">
             {/* Header */}
-            <div className="p-6 md:p-8 border-b flex justify-between items-center bg-slate-50/50">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="w-10 h-10 md:w-14 md:h-14 bg-slate-900 text-white rounded-xl md:rounded-2xl flex items-center justify-center font-black text-base md:text-xl shadow-lg">
+            <div className="p-6 md:p-8 border-b flex justify-between items-center bg-slate-50/50 gap-3">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <div className="w-10 h-10 md:w-14 md:h-14 bg-slate-900 text-white rounded-xl md:rounded-2xl flex items-center justify-center font-black text-base md:text-xl shadow-lg shrink-0">
                   {selectedEmployeeFinance.name.charAt(0)}
                 </div>
-                <div>
-                  <h3 className="text-sm md:text-lg font-black uppercase text-slate-900 tracking-tight">Ficha Financeira: {selectedEmployeeFinance.name}</h3>
+                <div className="min-w-0">
+                  <h3 className="text-sm md:text-lg font-black uppercase text-slate-900 tracking-tight truncate">Ficha Financeira: {selectedEmployeeFinance.name}</h3>
                   <p className="text-[8px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest">{selectedEmployeeFinance.role} • {selectedEmployeeFinance.paymentModality}</p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[9px] md:text-[10px] font-bold text-slate-600 uppercase">
+                    <span className="inline-flex items-center gap-1"><CreditCard size={11} className="text-slate-400"/> CPF: {selectedEmployeeFinance.cpf || '--'}</span>
+                    <span className="inline-flex items-center gap-1"><Smartphone size={11} className="text-slate-400"/> CONTATO: {selectedEmployeeFinance.phone || '--'}</span>
+                    <span className="inline-flex items-center gap-1"><Wallet size={11} className="text-slate-400"/> CHAVE PIX: {selectedEmployeeFinance.pixKey || '--'}</span>
+                  </div>
                 </div>
               </div>
-              <button onClick={() => setSelectedEmployeeFinance(null)} className="p-2 text-slate-300 hover:text-slate-900 transition-colors"><X size={24}/></button>
+              <button onClick={() => setSelectedEmployeeFinance(null)} className="p-2 text-slate-300 hover:text-slate-900 transition-colors shrink-0"><X size={24}/></button>
             </div>
 
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
