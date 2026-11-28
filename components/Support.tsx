@@ -76,12 +76,12 @@ const Support: React.FC<SupportProps> = ({ state, setState, notify }) => {
     <div className="space-y-6">
       <header className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">Central de Suporte</h2>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-1">Gestão de Tickets e Melhorias Forttiva</p>
+          <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">Central de Suporte</h2>
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-1">Gestão de Tickets e Melhorias Forttiva</p>
         </div>
         <button 
           onClick={() => setShowForm(true)} 
-          className="bg-[#0c2a1c] text-white px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#16462d] transition-all flex items-center gap-2 shadow-xl active:scale-95 shrink-0"
+          className="bg-[#2d1106] text-white px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#6b2e0c] transition-all flex items-center gap-2 shadow-xl active:scale-95 shrink-0"
         >
           <Plus size={18} /> Novo Ticket
         </button>

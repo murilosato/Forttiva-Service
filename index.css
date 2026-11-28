@@ -3,27 +3,27 @@
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --color-forttiva-dark: #0c2a1c;
-  --color-forttiva-deep: #071a11;
-  --color-forttiva-forest: #16462d;
-  --color-forttiva-olive: #4b6f34;
-  --color-forttiva-leaf: #7ea24e;
-  --color-forttiva-sage: #9bb779;
-  --color-forttiva-sand: #ded5c4;
-  --color-forttiva-cream: #f4f3ef;
-  --color-forttiva-charcoal: #18221c;
+  --color-forttiva-dark: #2d1106;
+  --color-forttiva-deep: #1f0b04;
+  --color-forttiva-forest: #6b2e0c;
+  --color-forttiva-olive: #b0551f;
+  --color-forttiva-leaf: #e06c32;
+  --color-forttiva-sage: #e9c79b;
+  --color-forttiva-sand: #e9c79b;
+  --color-forttiva-cream: #f4eddf;
+  --color-forttiva-charcoal: #2d1106;
 }
 
 :root {
-  --title-color: #0c2a1c;
-  --subtitle-color: #2b3a30;
+  --title-color: #2d1106;
+  --subtitle-color: #3a1f14;
 }
 
 body {
   margin: 0;
   padding: 0;
   color: var(--subtitle-color);
-  background-color: #0c2a1c;
+  background-color: #2d1106;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -147,38 +147,38 @@ const Settings: React.FC<SettingsProps> = ({ state, setState, notify }) => {
   return (
     <div className="space-y-6 pb-24">
       <header>
-        <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">Configurações Gerais</h2>
-        <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-1">Definição de Parâmetros e Identidade Forttiva</p>
+        <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">Configurações Gerais</h2>
+        <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-1">Definição de Parâmetros e Identidade Forttiva</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white border border-slate-200/80 p-8 rounded-[40px] shadow-sm space-y-6">
-          <h3 className="font-black text-xs uppercase tracking-[0.2em] flex items-center gap-3 text-[#0c2a1c]">
-            <Building size={20} className="text-[#7ea24e]"/> Identidade da Unidade
+          <h3 className="font-black text-xs uppercase tracking-[0.2em] flex items-center gap-3 text-[#2d1106]">
+            <Building size={20} className="text-[#e06c32]"/> Identidade da Unidade
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
              <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase ml-1 block">Razão Social</label>
-                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#7ea24e]" placeholder="FORTTIVA" value={companyForm.name} onChange={e => setCompanyForm({...companyForm, name: e.target.value})} />
+                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#e06c32]" placeholder="FORTTIVA" value={companyForm.name} onChange={e => setCompanyForm({...companyForm, name: e.target.value})} />
              </div>
              <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase ml-1 block">CNPJ</label>
-                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#7ea24e]" placeholder="00.000.000/0001-00" value={companyForm.cnpj} onChange={e => setCompanyForm({...companyForm, cnpj: e.target.value})} />
+                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#e06c32]" placeholder="00.000.000/0001-00" value={companyForm.cnpj} onChange={e => setCompanyForm({...companyForm, cnpj: e.target.value})} />
              </div>
              <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase ml-1 block">Telefone de Contato</label>
-                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#7ea24e]" placeholder="(00) 00000-0000" value={companyForm.phone} onChange={e => setCompanyForm({...companyForm, phone: e.target.value})} />
+                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#e06c32]" placeholder="(00) 00000-0000" value={companyForm.phone} onChange={e => setCompanyForm({...companyForm, phone: e.target.value})} />
              </div>
              <div className="space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase ml-1 block">Site / Website</label>
-                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#7ea24e]" placeholder="WWW.FORTTIVA.COM.BR" value={companyForm.website} onChange={e => setCompanyForm({...companyForm, website: e.target.value})} />
+                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black outline-none focus:bg-white focus:border-[#e06c32]" placeholder="WWW.FORTTIVA.COM.BR" value={companyForm.website} onChange={e => setCompanyForm({...companyForm, website: e.target.value})} />
              </div>
              <div className="sm:col-span-2 space-y-1">
                 <label className="text-[9px] font-black text-slate-400 uppercase ml-1 block">Endereço Completo</label>
-                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#7ea24e]" placeholder="RUA, NÚMERO, BAIRRO, CIDADE - UF" value={companyForm.address} onChange={e => setCompanyForm({...companyForm, address: e.target.value})} />
+                <input className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#e06c32]" placeholder="RUA, NÚMERO, BAIRRO, CIDADE - UF" value={companyForm.address} onChange={e => setCompanyForm({...companyForm, address: e.target.value})} />
              </div>
           </div>
-          <button onClick={handleUpdateCompany} disabled={isLoading} className="w-full bg-[#0c2a1c] text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-wider shadow-lg hover:bg-[#16462d] transition-all flex items-center justify-center gap-2 active:scale-95">
+          <button onClick={handleUpdateCompany} disabled={isLoading} className="w-full bg-[#2d1106] text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-wider shadow-lg hover:bg-[#6b2e0c] transition-all flex items-center justify-center gap-2 active:scale-95">
              {isLoading ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} ATUALIZAR DADOS EMPRESARIAIS
           </button>
         </div>

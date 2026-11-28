@@ -119,25 +119,25 @@ const App = () => {
 
   if (isInitializing) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#061810] text-center p-6 relative">
-        <div className="w-10 h-10 border-3 border-white/10 border-t-[#7ea24e] rounded-full animate-spin shadow-[0_0_25px_rgba(126,162,78,0.35)] mb-6" />
-        <div className="bg-white rounded-2xl px-5 py-2.5 shadow-xl border border-white/20 mb-3">
-          <img src="/assets/aistudio/image_d343a7bb.png" alt="Forttiva Serviços" className="h-8 w-auto object-contain select-none" />
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#2d1106] text-center p-6 relative">
+        <div className="w-10 h-10 border-3 border-[#e9c79b]/15 border-t-[#e06c32] rounded-full animate-spin shadow-[0_0_25px_rgba(224,108,50,0.35)] mb-6" />
+        <div className="bg-[#2d1106] rounded-2xl px-5 py-2.5 shadow-xl border border-[#e9c79b]/25 mb-3">
+          <img src="/assets/aistudio/forttiva-logo-dark-bg.png" alt="Forttiva Serviços" className="h-10 w-auto object-contain select-none" />
         </div>
-        <p className="text-[10px] text-[#9bb779] font-semibold italic tracking-wider">Força e eficiência em campo.</p>
+        <p className="text-[10px] text-[#e9c79b] font-semibold italic tracking-wider">Força e eficiência em campo.</p>
       </div>
     );
   }
 
   if (initError) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#092318] p-6">
-        <div className="bg-[#0f3322] border border-white/10 p-10 rounded-[40px] max-w-sm w-full text-center shadow-2xl">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#2d1106] p-6">
+        <div className="bg-[#3d180a] border border-[#e9c79b]/15 p-10 rounded-[40px] max-w-sm w-full text-center shadow-2xl">
            <AlertCircle size={32} className="text-rose-400 mx-auto mb-6" />
-           <p className="text-[11px] text-slate-300 font-bold uppercase mb-8">{initError}</p>
+           <p className="text-[11px] text-[#f4eddf] font-bold uppercase mb-8">{initError}</p>
            <div className="space-y-3">
-             <button onClick={() => window.location.reload()} className="w-full bg-white text-[#092318] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl hover:bg-slate-100 transition-all">Reconectar</button>
-             <button onClick={async () => { await signOut(); setInitError(null); }} className="w-full bg-white/10 text-white/70 py-3 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-white/20 transition-all">Voltar ao Login</button>
+             <button onClick={() => window.location.reload()} className="w-full bg-[#f4eddf] text-[#2d1106] py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl hover:bg-[#e9c79b] transition-all">Reconectar</button>
+             <button onClick={async () => { await signOut(); setInitError(null); }} className="w-full bg-white/10 text-[#f4eddf]/80 py-3 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-white/20 transition-all">Voltar ao Login</button>
            </div>
         </div>
       </div>

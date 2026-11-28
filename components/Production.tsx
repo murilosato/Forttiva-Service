@@ -187,17 +187,17 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
     <div className="space-y-6 pb-24">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">Produção de Campo</h2>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest">Controle de O.S. e Metragem Forttiva</p>
+          <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">Produção de Campo</h2>
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest">Controle de O.S. e Metragem Forttiva</p>
         </div>
         <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="flex bg-[#e8e7e1] p-1 rounded-xl flex-1 md:flex-none">
-            <button onClick={() => setViewStatus('executing')} className={`flex-1 md:px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all truncate ${viewStatus === 'executing' ? 'bg-white text-[#0c2a1c] shadow-sm' : 'text-slate-600'}`}>Em Execução</button>
-            <button onClick={() => setViewStatus('finished')} className={`flex-1 md:px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all truncate ${viewStatus === 'finished' ? 'bg-white text-[#0c2a1c] shadow-sm' : 'text-slate-600'}`}>Finalizadas</button>
+          <div className="flex bg-[#eadfce] p-1 rounded-xl flex-1 md:flex-none">
+            <button onClick={() => setViewStatus('executing')} className={`flex-1 md:px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all truncate ${viewStatus === 'executing' ? 'bg-white text-[#2d1106] shadow-sm' : 'text-slate-600'}`}>Em Execução</button>
+            <button onClick={() => setViewStatus('finished')} className={`flex-1 md:px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all truncate ${viewStatus === 'finished' ? 'bg-white text-[#2d1106] shadow-sm' : 'text-slate-600'}`}>Finalizadas</button>
           </div>
           <button 
             onClick={() => setIsAddingArea(true)} 
-            className="bg-[#0c2a1c] text-white px-5 py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 shadow-xl hover:bg-[#16462d] transition-all active:scale-95 shrink-0"
+            className="bg-[#2d1106] text-white px-5 py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 shadow-xl hover:bg-[#6b2e0c] transition-all active:scale-95 shrink-0"
           >
             <Plus size={18} /> Nova O.S.
           </button>
@@ -209,7 +209,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
           <div className="flex-1 relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={16} />
             <input 
-              className="w-full bg-slate-50 border border-slate-100 pl-12 pr-4 py-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#7ea24e] transition-all" 
+              className="w-full bg-slate-50 border border-slate-100 pl-12 pr-4 py-4 rounded-2xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#e06c32] transition-all" 
               placeholder="BUSCAR O.S. POR NOME OU RESPONSÁVEL..." 
               value={searchName}
               onChange={e => setSearchName(e.target.value)}
@@ -218,7 +218,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
           <div className="w-full md:w-64 relative">
             <Layers className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={16} />
             <select 
-              className="w-full bg-slate-50 border border-slate-100 pl-12 pr-4 py-4 rounded-2xl text-[10px] font-black uppercase outline-none appearance-none cursor-pointer focus:bg-white focus:border-[#7ea24e] truncate"
+              className="w-full bg-slate-50 border border-slate-100 pl-12 pr-4 py-4 rounded-2xl text-[10px] font-black uppercase outline-none appearance-none cursor-pointer focus:bg-white focus:border-[#e06c32] truncate"
               value={filterServiceType}
               onChange={e => setFilterServiceType(e.target.value)}
             >
@@ -268,7 +268,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                 {Object.entries(productionTotals).length > 0 ? (
                   Object.entries(productionTotals).map(([type, total]) => (
                     <span key={type} className="text-[9px] font-black text-emerald-700 uppercase">
-                      {type}: <span className="text-[#010a1b]">{formatNumber(total as number)}</span>
+                      {type}: <span className="text-[#2d1106]">{formatNumber(total as number)}</span>
                     </span>
                   ))
                 ) : (
@@ -281,7 +281,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
 
       <div className="space-y-4">
         {filteredAreas.length === 0 ? (
-          <div className="bg-white p-20 rounded-[32px] border-2 border-dashed border-slate-200 text-center text-[#2e3545] font-black uppercase text-xs italic opacity-40">
+          <div className="bg-white p-20 rounded-[32px] border-2 border-dashed border-slate-200 text-center text-[#6b2e0c] font-black uppercase text-xs italic opacity-40">
             Nenhuma O.S. encontrada para os critérios selecionados
           </div>
         ) : (
@@ -292,14 +292,14 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
             const responsible = state.employees.find(e => e.id === area.responsibleEmployeeId);
 
             return (
-              <div key={area.id} className={`bg-white rounded-[32px] border ${isExpanded ? 'border-[#7ea24e] shadow-xl' : 'border-slate-100 shadow-sm'} overflow-hidden transition-all duration-300`}>
+              <div key={area.id} className={`bg-white rounded-[32px] border ${isExpanded ? 'border-[#e06c32] shadow-xl' : 'border-slate-100 shadow-sm'} overflow-hidden transition-all duration-300`}>
                 <div 
                   className="p-6 flex justify-between items-center bg-white cursor-pointer hover:bg-slate-50/50" 
                   onClick={() => setExpandedAreaId(isExpanded ? null : area.id)}
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-white shrink-0 ${area.status === 'finished' ? 'bg-[#16462d]' : 'bg-[#0c2a1c]'}`}>
-                      {area.status === 'finished' ? <CheckCircle2 size={24} className="text-[#7ea24e]"/> : <Clock size={24} className="text-[#a2b882]" />}
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-white shrink-0 ${area.status === 'finished' ? 'bg-[#6b2e0c]' : 'bg-[#2d1106]'}`}>
+                      {area.status === 'finished' ? <CheckCircle2 size={24} className="text-[#e06c32]"/> : <Clock size={24} className="text-[#e9c79b]" />}
                     </div>
                     <div className="min-w-0">
                       <h3 className="text-sm font-black uppercase leading-tight truncate">{area.name}</h3>
@@ -343,7 +343,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                   <div className="flex items-center gap-12">
                      <div className="hidden sm:block text-right">
                         <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Produção Acumulada</p>
-                        <p className="text-[12px] font-black text-[#010a1b]">{formatNumber(areaTotalM2)} Uni.</p>
+                        <p className="text-[12px] font-black text-[#2d1106]">{formatNumber(areaTotalM2)} Uni.</p>
                      </div>
                      <div className="hidden sm:block text-right">
                         <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Valor Bruto O.S.</p>
@@ -376,7 +376,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                             <div className="space-y-1">
                               <label className="text-[8px] font-black text-slate-400 uppercase ml-1">Quantidade (m²/KM)</label>
                               <input 
-                                className="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-[10px] font-black outline-none focus:bg-white focus:border-[#010a1b]"
+                                className="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl text-[10px] font-black outline-none focus:bg-white focus:border-[#2d1106]"
                                 placeholder="0,00"
                                 value={newService.quantity}
                                 onChange={e => setNewService({...newService, quantity: e.target.value})}
@@ -385,7 +385,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                             <button 
                               onClick={() => handleAddService(area.id)}
                               disabled={isLoading}
-                              className="w-full bg-[#010a1b] text-white py-4 rounded-xl font-black text-[10px] uppercase shadow-lg hover:bg-blue-600 transition-all active:scale-95 flex items-center justify-center gap-2"
+                              className="w-full bg-[#2d1106] text-white py-4 rounded-xl font-black text-[10px] uppercase shadow-lg hover:bg-[#6b2e0c] transition-all active:scale-95 flex items-center justify-center gap-2"
                             >
                                {isLoading ? <Loader2 className="animate-spin" size={16}/> : <><Plus size={16}/> LANÇAR NA O.S.</>}
                             </button>
@@ -487,7 +487,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                     <label className="text-[8px] font-black text-slate-400 uppercase ml-1 block">Identificação da O.S. (Nome/Área)</label>
                     <input 
                       required 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#010a1b] transition-all" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#2d1106] transition-all" 
                       placeholder="EX: AVENIDA CENTRAL" 
                       value={newArea.name} 
                       onChange={e => setNewArea({...newArea, name: e.target.value})} 
@@ -497,7 +497,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                  <div className="md:col-span-2 space-y-1">
                     <label className="text-[8px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2"><UserCheck size={10}/> Colaborador Responsável</label>
                     <select 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#010a1b] transition-all appearance-none" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#2d1106] transition-all appearance-none" 
                       value={newArea.responsibleEmployeeId} 
                       onChange={e => setNewArea({...newArea, responsibleEmployeeId: e.target.value})}
                     >
@@ -513,7 +513,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                     <input 
                       type="date" 
                       required 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black outline-none focus:bg-white focus:border-[#010a1b]" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black outline-none focus:bg-white focus:border-[#2d1106]" 
                       value={newArea.startDate} 
                       onChange={e => setNewArea({...newArea, startDate: e.target.value})} 
                     />
@@ -523,7 +523,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                     <label className="text-[8px] font-black text-slate-400 uppercase ml-1 block">Ref. Inicial (Ponto A)</label>
                     <input 
                       required 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#010a1b]" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#2d1106]" 
                       placeholder="EX: KM 01 OU RUA X" 
                       value={newArea.startReference} 
                       onChange={e => setNewArea({...newArea, startReference: e.target.value})} 
@@ -534,7 +534,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                     <label className="text-[8px] font-black text-slate-400 uppercase ml-1 block">Ref. Final (Ponto B)</label>
                     <input 
                       required 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#010a1b]" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase outline-none focus:bg-white focus:border-[#2d1106]" 
                       placeholder="EX: KM 10 OU RUA Y" 
                       value={newArea.endReference} 
                       onChange={e => setNewArea({...newArea, endReference: e.target.value})} 
@@ -544,7 +544,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
                  <div className="md:col-span-2 space-y-1">
                     <label className="text-[8px] font-black text-slate-400 uppercase ml-1 block">Observações Técnicas</label>
                     <textarea 
-                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase h-20 outline-none resize-none focus:bg-white focus:border-[#010a1b] transition-all" 
+                      className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-[10px] font-black uppercase h-20 outline-none resize-none focus:bg-white focus:border-[#2d1106] transition-all" 
                       placeholder="DETALHES DA EXECUÇÃO..." 
                       value={newArea.observations} 
                       onChange={e => setNewArea({...newArea, observations: e.target.value})} 
@@ -555,7 +555,7 @@ const Production: React.FC<ProductionProps> = ({ state, setState }) => {
               <button 
                 disabled={isLoading} 
                 type="submit" 
-                className="w-full bg-[#010a1b] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl transition-all hover:bg-emerald-600 active:scale-95 flex items-center justify-center gap-3"
+                className="w-full bg-[#2d1106] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl transition-all hover:bg-[#6b2e0c] active:scale-95 flex items-center justify-center gap-3"
               >
                  {isLoading ? <Loader2 className="animate-spin" size={16}/> : <><MapPin size={16}/> ABRIR ORDEM DE SERVIÇO</>}
               </button>

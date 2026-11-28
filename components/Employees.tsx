@@ -1203,12 +1203,12 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     <div className="space-y-6 pb-24">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight flex items-center gap-2">
+          <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight flex items-center gap-2">
             {rhTab === 'team' && <span>Equipe & Frequência</span>}
             {rhTab === 'inactive' && <span>Colaboradores Desativados</span>}
             {rhTab === 'candidates' && <span>Banco de Candidatos & Talentos</span>}
           </h2>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-1">
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-1">
             {rhTab === 'team' && 'Gestão de Pessoal Ativo e Controle de Presença / Diárias'}
             {rhTab === 'inactive' && 'Histórico e Reativação de Colaboradores Desligados / Inativos'}
             {rhTab === 'candidates' && 'Banco de Dados para Consultas e Futuras Contratações'}
@@ -1223,14 +1223,14 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               onClick={() => setRhTab('team')} 
               className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl font-black text-[10px] uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 rhTab === 'team' 
-                  ? 'bg-[#0c2a1c] text-white shadow-md' 
+                  ? 'bg-[#2d1106] text-white shadow-md' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Users size={14}/>
               <span>Equipe & Frequência</span>
               <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-black ${
-                rhTab === 'team' ? 'bg-[#9bb779] text-[#0c2a1c]' : 'bg-slate-300 text-slate-700'
+                rhTab === 'team' ? 'bg-[#e9c79b] text-[#2d1106]' : 'bg-slate-300 text-slate-700'
               }`}>
                 {ativosEquipeCount}
               </span>
@@ -1259,14 +1259,14 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               onClick={() => setRhTab('candidates')} 
               className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl font-black text-[10px] uppercase flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 rhTab === 'candidates' 
-                  ? 'bg-[#16462d] text-white shadow-md' 
+                  ? 'bg-[#6b2e0c] text-white shadow-md' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <UserRoundSearch size={14}/>
               <span>Banco de Candidatos</span>
               <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-black ${
-                rhTab === 'candidates' ? 'bg-[#9bb779] text-[#0c2a1c]' : 'bg-slate-300 text-slate-700'
+                rhTab === 'candidates' ? 'bg-[#e9c79b] text-[#2d1106]' : 'bg-slate-300 text-slate-700'
               }`}>
                 {(state.candidates || []).length}
               </span>
@@ -1275,10 +1275,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
 
           {rhTab === 'team' && (
             <>
-              <button onClick={() => setShowInactive(!showInactive)} className="flex-1 md:flex-none px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-[9px] uppercase transition-all shadow-sm hover:border-[#7ea24e] truncate">
+              <button onClick={() => setShowInactive(!showInactive)} className="flex-1 md:flex-none px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-[9px] uppercase transition-all shadow-sm hover:border-[#e06c32] truncate">
                  {showInactive ? 'Filtrar Apenas Ativos' : 'Exibir Todos na Grade'}
               </button>
-              <button onClick={() => { setEditingId(null); setEmployeeForm(initialFormState); setShowForm(true); }} className="flex-1 md:flex-none bg-[#0c2a1c] text-white px-5 py-2.5 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-[#16462d] transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0">
+              <button onClick={() => { setEditingId(null); setEmployeeForm(initialFormState); setShowForm(true); }} className="flex-1 md:flex-none bg-[#2d1106] text-white px-5 py-2.5 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-[#6b2e0c] transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0">
                  <UserPlus size={16}/> Novo Cadastro
               </button>
             </>
@@ -1291,7 +1291,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                 setShowCandidateModal(true);
               }} 
-              className="w-full sm:w-auto bg-[#16462d] text-white px-5 py-2.5 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-[#23633c] transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0"
+              className="w-full sm:w-auto bg-[#6b2e0c] text-white px-5 py-2.5 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-[#8a3b11] transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0"
             >
               <UserPlus size={16}/> Cadastrar Candidato
             </button>
@@ -1305,11 +1305,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           <div className="bg-white p-5 md:p-6 rounded-[32px] border border-slate-200/90 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#0c2a1c] text-[#9bb779] flex items-center justify-center shadow-xs shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-[#2d1106] text-[#e9c79b] flex items-center justify-center shadow-xs shrink-0">
                   <Calendar size={20} />
                 </div>
                 <div>
-                  <span className="text-[9px] font-black text-[#4b6f34] uppercase tracking-widest block">
+                  <span className="text-[9px] font-black text-[#b0551f] uppercase tracking-widest block">
                     Fechamento do Mês em Visualização
                   </span>
                   <h3 className="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight">
@@ -1329,7 +1329,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 <button 
                   type="button"
                   onClick={handleCurrentMonth}
-                  className="px-3 py-1.5 bg-[#eaf0e3] hover:bg-[#d8e4cd] text-[#16462d] border border-[#7ea24e]/30 rounded-xl font-black text-[9px] uppercase transition-all shadow-xs cursor-pointer active:scale-95"
+                  className="px-3 py-1.5 bg-[#f4eddf] hover:bg-[#e9c79b] text-[#6b2e0c] border border-[#e06c32]/30 rounded-xl font-black text-[9px] uppercase transition-all shadow-xs cursor-pointer active:scale-95"
                   title="Mês Atual"
                 >
                   Hoje
@@ -1384,12 +1384,12 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
 
               {/* Fechamento Consolidado do Mês */}
-              <div className="bg-[#0c2a1c] p-5 rounded-2xl border border-[#7ea24e]/30 shadow-md flex items-center gap-4 transition-all text-white">
-                 <div className="w-12 h-12 bg-white/10 text-[#9bb779] rounded-2xl flex items-center justify-center shadow-inner shrink-0">
+              <div className="bg-[#2d1106] p-5 rounded-2xl border border-[#e06c32]/30 shadow-md flex items-center gap-4 transition-all text-white">
+                 <div className="w-12 h-12 bg-white/10 text-[#e9c79b] rounded-2xl flex items-center justify-center shadow-inner shrink-0">
                    <DollarSign size={24} />
                  </div>
                  <div className="min-w-0">
-                    <p className="text-[9px] font-black text-[#9bb779] uppercase tracking-wider mb-0.5 truncate">
+                    <p className="text-[9px] font-black text-[#e9c79b] uppercase tracking-wider mb-0.5 truncate">
                       Fechamento do Mês ({currentCalendarDate.toLocaleString('pt-BR', { month: 'short' }).toUpperCase()})
                     </p>
                     <h4 className="text-2xl font-black text-white tracking-tight truncate">
@@ -1413,7 +1413,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   placeholder="PESQUISAR COLABORADOR NA FREQUÊNCIA..."
                   value={attendanceSearch}
                   onChange={e => setAttendanceSearch(e.target.value)}
-                  className="w-full bg-white border-2 border-slate-200 pl-10 pr-9 py-2.5 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#16462d] transition-all placeholder:text-slate-400 shadow-xs"
+                  className="w-full bg-white border-2 border-slate-200 pl-10 pr-9 py-2.5 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#6b2e0c] transition-all placeholder:text-slate-400 shadow-xs"
                 />
                 {attendanceSearch && (
                   <button 
@@ -1476,7 +1476,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   </button>
 
                   <div className="text-center flex-1 min-w-0">
-                    <span className="text-[9px] font-black uppercase text-[#4b6f34] tracking-widest block">
+                    <span className="text-[9px] font-black uppercase text-[#b0551f] tracking-widest block">
                       Lançar Presença do Dia
                     </span>
                     <p className="text-xs font-black uppercase text-slate-900 truncate">
@@ -1514,18 +1514,18 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                         onClick={() => setSelectedMobileDay(day)}
                         className={`min-w-[44px] py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center transition-all shrink-0 cursor-pointer active:scale-95 ${
                           isSelected
-                            ? 'bg-[#0c2a1c] text-white border-[#0c2a1c] shadow-md'
+                            ? 'bg-[#2d1106] text-white border-[#2d1106] shadow-md'
                             : isToday
                             ? 'bg-blue-50 text-blue-700 border-blue-300 font-black'
                             : 'bg-white text-slate-700 border-slate-200'
                         }`}
                       >
-                        <span className={`text-[8px] font-bold uppercase ${isSelected ? 'text-[#9bb779]' : 'text-slate-400'}`}>
+                        <span className={`text-[8px] font-bold uppercase ${isSelected ? 'text-[#e9c79b]' : 'text-slate-400'}`}>
                           {weekdayShort}
                         </span>
                         <span className="text-xs font-black leading-tight">{day}</span>
                         <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                          hasAnyRecord ? (isSelected ? 'bg-[#9bb779]' : 'bg-emerald-500') : 'bg-transparent'
+                          hasAnyRecord ? (isSelected ? 'bg-[#e9c79b]' : 'bg-emerald-500') : 'bg-transparent'
                         }`} />
                       </button>
                     );
@@ -1613,7 +1613,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                             onClick={() => handleToggleAttendance(emp.id, selectedMobileDateStr)}
                             className={`w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-2 ${
                               att
-                                ? 'bg-[#0c2a1c] text-white border-[#0c2a1c]'
+                                ? 'bg-[#2d1106] text-white border-[#2d1106]'
                                 : 'bg-slate-50 text-slate-700 border-slate-200'
                             }`}
                           >
@@ -2213,7 +2213,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 placeholder="BUSCAR POR NOME, EXPERIÊNCIA, BAIRRO OU CARGO..."
                 value={candidateSearchText}
                 onChange={e => setCandidateSearchText(e.target.value)}
-                className="w-full bg-slate-50 border-2 border-slate-100 pl-11 pr-4 py-3 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#16462d] transition-all placeholder:text-slate-400"
+                className="w-full bg-slate-50 border-2 border-slate-100 pl-11 pr-4 py-3 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#6b2e0c] transition-all placeholder:text-slate-400"
               />
             </div>
 
@@ -2222,7 +2222,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <select 
                 value={candidateRoleFilter}
                 onChange={e => setCandidateRoleFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#16462d]"
+                className="bg-slate-50 border border-slate-200 px-4 py-3 rounded-2xl text-[10px] font-black uppercase outline-none focus:border-[#6b2e0c]"
               >
                 <option value="ALL">CARGO PRETENDIDO: TODOS</option>
                 {state.employeeRoles.map(role => (
@@ -2236,7 +2236,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                   setShowCandidateModal(true);
                 }}
-                className="bg-[#16462d] hover:bg-[#23633c] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95"
+                className="bg-[#6b2e0c] hover:bg-[#8a3b11] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-md transition-all active:scale-95"
               >
                 <UserPlus size={16}/> CADASTRAR CANDIDATO
               </button>
@@ -2285,7 +2285,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     setCandidateForm({ ...initialCandidateForm, status: candidateStatusTab });
                     setShowCandidateModal(true);
                   }}
-                  className="bg-[#0c2a1c] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#16462d] transition-all"
+                  className="bg-[#2d1106] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#6b2e0c] transition-all"
                 >
                   <Plus size={15} className="inline mr-1"/> Cadastrar Candidato
                 </button>
@@ -2304,7 +2304,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                       {/* Topo do Card de Candidato */}
                       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 rounded-2xl bg-[#0c2a1c] text-[#9bb779] flex items-center justify-center font-black text-base shadow-sm shrink-0">
+                          <div className="w-12 h-12 rounded-2xl bg-[#2d1106] text-[#e9c79b] flex items-center justify-center font-black text-base shadow-sm shrink-0">
                             {cand.name.charAt(0)}
                           </div>
                           <div>
@@ -2313,7 +2313,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                                 {cand.name}
                               </h4>
                               {cand.desiredRole && (
-                                <span className="text-[9px] font-bold text-[#16462d] bg-[#ded5c4]/40 px-2.5 py-0.5 rounded-lg uppercase">
+                                <span className="text-[9px] font-bold text-[#6b2e0c] bg-[#e9c79b]/40 px-2.5 py-0.5 rounded-lg uppercase">
                                   {cand.desiredRole}
                                 </span>
                               )}
@@ -2428,10 +2428,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                                 setRhTab('team');
                                 notify(`Localizando ${cand.name} na frequência da equipe`);
                               }}
-                              className="bg-[#0c2a1c] hover:bg-[#16462d] text-white px-3.5 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+                              className="bg-[#2d1106] hover:bg-[#6b2e0c] text-white px-3.5 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
                               title="Lançar presença na frequência da equipe"
                             >
-                              <Calendar size={13} className="text-[#9bb779]" />
+                              <Calendar size={13} className="text-[#e9c79b]" />
                               <span>LANÇAR FREQUÊNCIA</span>
                             </button>
                           )}
@@ -2451,7 +2451,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                           <button
                             type="button"
                             onClick={() => handleEditCandidate(cand)}
-                            className="p-2 text-slate-600 hover:text-[#0c2a1c] bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
+                            className="p-2 text-slate-600 hover:text-[#2d1106] bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
                             title="Editar dados do candidato"
                           >
                             <Edit2 size={14} />
@@ -2473,7 +2473,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                         {/* Experiência */}
                         <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-1">
-                          <span className="text-[9px] font-black uppercase text-[#16462d] tracking-wider flex items-center gap-1.5">
+                          <span className="text-[9px] font-black uppercase text-[#6b2e0c] tracking-wider flex items-center gap-1.5">
                             <Briefcase size={12}/> Experiência Profissional
                           </span>
                           <p className="text-xs text-slate-700 font-semibold leading-relaxed uppercase whitespace-pre-line">
@@ -2846,8 +2846,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           >
             <div className="flex justify-between items-center border-b pb-5">
               <div>
-                <h3 className="text-base font-black uppercase text-[#0c2a1c] tracking-tight flex items-center gap-2">
-                  <UserRoundSearch size={20} className="text-[#16462d]"/>
+                <h3 className="text-base font-black uppercase text-[#2d1106] tracking-tight flex items-center gap-2">
+                  <UserRoundSearch size={20} className="text-[#6b2e0c]"/>
                   {editingCandidateId ? 'Editar Cadastro do Candidato' : 'Novo Candidato • Banco de Talentos'}
                 </h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">
@@ -2874,7 +2874,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                 </label>
                 <input 
                   required 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                   placeholder="EX: CARLOS ALBERTO DE OLIVEIRA" 
                   value={candidateForm.name} 
                   onChange={e => setCandidateForm({...candidateForm, name: e.target.value})} 
@@ -2885,12 +2885,12 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                    <Calendar size={13} className="text-[#16462d]"/> Data de Nascimento *
+                    <Calendar size={13} className="text-[#6b2e0c]"/> Data de Nascimento *
                   </label>
                   <input 
                     type="date"
                     required 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                     value={candidateForm.birthDate} 
                     onChange={e => setCandidateForm({...candidateForm, birthDate: e.target.value})} 
                   />
@@ -2920,10 +2920,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                    <Smartphone size={13} className="text-[#16462d]"/> Telefone / WhatsApp
+                    <Smartphone size={13} className="text-[#6b2e0c]"/> Telefone / WhatsApp
                   </label>
                   <input 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                     placeholder="(00) 00000-0000" 
                     value={candidateForm.phone} 
                     onChange={e => setCandidateForm({...candidateForm, phone: formatPhone(e.target.value)})} 
@@ -2932,10 +2932,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                    <Briefcase size={13} className="text-[#16462d]"/> Cargo / Função Pretendida
+                    <Briefcase size={13} className="text-[#6b2e0c]"/> Cargo / Função Pretendida
                   </label>
                   <select 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                     value={candidateForm.desiredRole} 
                     onChange={e => setCandidateForm({...candidateForm, desiredRole: e.target.value})}
                   >
@@ -2950,10 +2950,10 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               {/* Endereço Residencial */}
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                  <MapPin size={13} className="text-[#16462d]"/> Endereço Residencial
+                  <MapPin size={13} className="text-[#6b2e0c]"/> Endereço Residencial
                 </label>
                 <input 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                   placeholder="EX: RUA DAS FLORES, 123, BAIRRO CENTRO - CIDADE / UF" 
                   value={candidateForm.address} 
                   onChange={e => setCandidateForm({...candidateForm, address: e.target.value})} 
@@ -2963,11 +2963,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               {/* Experiência Profissional */}
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                  <Award size={13} className="text-[#16462d]"/> Experiência Profissional & Habilidades
+                  <Award size={13} className="text-[#6b2e0c]"/> Experiência Profissional & Habilidades
                 </label>
                 <textarea 
                   rows={3}
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-medium uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm leading-relaxed" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-medium uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm leading-relaxed" 
                   placeholder="DESCREVA AS EMPRESAS ONDE JÁ TRABALHOU, TEMPO DE EXPERIÊNCIA, MÁQUINAS QUE OPERA (EX: ROÇADEIRA COSTAL STIHL, TRATOR, MOTOSSERRA), ETC..." 
                   value={candidateForm.experience} 
                   onChange={e => setCandidateForm({...candidateForm, experience: e.target.value})} 
@@ -2978,11 +2978,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block flex items-center gap-1.5">
-                    <FileText size={13} className="text-[#16462d]"/> Observações & Anotações
+                    <FileText size={13} className="text-[#6b2e0c]"/> Observações & Anotações
                   </label>
                   <textarea 
                     rows={2}
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-medium uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm leading-relaxed" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-medium uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm leading-relaxed" 
                     placeholder="DISPONIBILIDADE DE HORÁRIO, QUEM INDICOU, IMPRESSÕES DA ENTREVISTA..." 
                     value={candidateForm.observations} 
                     onChange={e => setCandidateForm({...candidateForm, observations: e.target.value})} 
@@ -2994,7 +2994,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     Status no Banco
                   </label>
                   <select 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#16462d] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#6b2e0c] shadow-sm" 
                     value={candidateForm.status} 
                     onChange={e => setCandidateForm({...candidateForm, status: e.target.value as any})}
                   >
@@ -3008,7 +3008,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
 
               {/* Aviso Conforme Solicitado: CPF e Chave PIX permanecem na aba de Equipe */}
               <div className="p-4 bg-slate-100 rounded-2xl border border-slate-200/80 flex items-start gap-3">
-                <AlertCircle size={16} className="text-[#16462d] shrink-0 mt-0.5" />
+                <AlertCircle size={16} className="text-[#6b2e0c] shrink-0 mt-0.5" />
                 <p className="text-[10px] font-semibold text-slate-600 leading-relaxed">
                   <strong>Aviso:</strong> Os campos de <strong>CPF</strong> e <strong>Chave PIX</strong> permanecem exclusivamente na aba de <strong>Equipe</strong> e serão informados no momento da contratação e admissão.
                 </p>
@@ -3029,7 +3029,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               <button 
                 disabled={isLoading} 
                 type="submit" 
-                className="flex-1 bg-[#16462d] hover:bg-[#23633c] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
+                className="flex-1 bg-[#6b2e0c] hover:bg-[#8a3b11] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
               >
                 {isLoading ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>}
                 SALVAR CANDIDATO

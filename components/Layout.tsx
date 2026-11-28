@@ -70,22 +70,22 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, user
   };
 
   const Sidebar = () => (
-    <div className="flex flex-col h-full bg-[#071a11] text-slate-300 w-64 fixed left-0 top-0 z-50 border-r border-white/10 shadow-2xl">
-      <div className="p-4 border-b border-white/10 bg-[#05140d] flex items-center justify-center">
-        <ForttivaLogo variant="light" size="sm" />
+    <div className="flex flex-col h-full bg-[#220c04] text-[#f4eddf]/85 w-64 fixed left-0 top-0 z-50 border-r border-[#e9c79b]/15 shadow-2xl">
+      <div className="p-4 border-b border-[#e9c79b]/15 bg-[#2d1106] flex items-center justify-center">
+        <ForttivaLogo variant="light" size="md" />
       </div>
       
-      <div className="p-5 border-b border-white/10 bg-[#0c2a1c]/70">
+      <div className="p-5 border-b border-[#e9c79b]/15 bg-[#2d1106]">
         <div className="px-1 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-black text-white truncate uppercase tracking-tight">{user?.name}</p>
-            <p className="text-[9px] text-[#9bb779] font-black uppercase tracking-widest mt-0.5 truncate">{roleLabel(userRole)}</p>
+            <p className="text-[9px] text-[#e9c79b] font-black uppercase tracking-widest mt-0.5 truncate">{roleLabel(userRole)}</p>
           </div>
-          <div className="w-2 h-2 rounded-full bg-[#7ea24e] shrink-0 animate-pulse shadow-[0_0_8px_rgba(126,162,78,0.8)]"></div>
+          <div className="w-2 h-2 rounded-full bg-[#e06c32] shrink-0 animate-pulse shadow-[0_0_8px_rgba(224,108,50,0.85)]"></div>
         </div>
       </div>
 
-      <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto bg-[#220c04]">
         {visibleItems.map((item) => (
           <button
             key={item.id}
@@ -95,20 +95,20 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, user
             }}
             className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-2xl transition-all text-[10px] font-black uppercase tracking-wider text-left min-w-0 ${
               activeTab === item.id 
-                ? 'bg-[#16462d] text-white shadow-lg border border-[#7ea24e]/40 shadow-[#16462d]/50' 
-                : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                ? 'bg-[#6b2e0c] text-white shadow-lg border border-[#e06c32]/50 shadow-[#1a0902]/60' 
+                : 'text-[#f4eddf]/75 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <item.icon size={18} className={`shrink-0 ${activeTab === item.id ? 'text-[#7ea24e]' : 'text-slate-400'}`} />
+            <item.icon size={18} className={`shrink-0 ${activeTab === item.id ? 'text-[#e06c32]' : 'text-[#e9c79b]/70'}`} />
             <span className="truncate">{item.label}</span>
           </button>
         ))}
       </nav>
 
-      <div className="p-5 border-t border-white/10 bg-[#05140d]/60">
+      <div className="p-5 border-t border-[#e9c79b]/15 bg-[#220c04]">
         <button 
           onClick={onLogout}
-          className="flex items-center gap-3 px-4 py-3 w-full text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-2xl transition-all text-[10px] font-black uppercase tracking-widest min-w-0"
+          className="flex items-center gap-3 px-4 py-3 w-full text-[#e9c79b]/75 hover:text-rose-400 hover:bg-rose-500/10 rounded-2xl transition-all text-[10px] font-black uppercase tracking-widest min-w-0"
         >
           <LogOut size={17} className="shrink-0" />
           <span className="truncate">Encerrar Sessão</span>
@@ -118,18 +118,18 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, user
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f3ef] text-[#18221c] flex flex-col font-sans antialiased">
-      <div className="lg:hidden flex items-center justify-between px-5 py-3.5 bg-[#071a11] border-b-2 border-[#7ea24e] text-white sticky top-0 z-40 shadow-md">
-        <div className="flex items-center gap-2 min-w-0">
+    <div className="min-h-screen bg-[#f4eddf] text-[#2d1106] flex flex-col font-sans antialiased">
+      <div className="lg:hidden flex items-center justify-between px-5 py-3 bg-[#2d1106] border-b-2 border-[#e06c32] text-white sticky top-0 z-40 shadow-md">
+        <div className="flex items-center gap-2.5 min-w-0">
            <ForttivaLogo variant="light" size="sm" showSlogan={false} />
-           <span className="text-white/30 text-xs">|</span>
-           <span className="font-black text-white text-xs uppercase tracking-tight truncate">
+           <span className="text-[#e9c79b]/40 text-xs">|</span>
+           <span className="font-black text-[#f4eddf] text-xs uppercase tracking-tight truncate">
              {translateTab(activeTab)}
            </span>
         </div>
         <button 
           onClick={() => setIsMobileMenuOpen(true)}
-          className="p-2 text-white hover:bg-white/10 rounded-xl transition-all active:scale-90 shrink-0"
+          className="p-2 text-[#f4eddf] hover:bg-white/10 rounded-xl transition-all active:scale-90 shrink-0"
           aria-label="Abrir Menu"
         >
           <Menu size={22} />
@@ -142,7 +142,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab, user
 
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[100]">
-          <div className="absolute inset-0 bg-[#071a11]/85 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+          <div className="absolute inset-0 bg-[#1f0b04]/85 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-64 shadow-2xl animate-in slide-in-from-left duration-200">
             <Sidebar />
           </div>

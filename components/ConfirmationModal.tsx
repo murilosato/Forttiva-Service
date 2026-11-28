@@ -37,29 +37,29 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   const getButtonClass = () => {
     switch (type) {
       case 'danger': return 'bg-rose-600 hover:bg-rose-700 text-white';
-      case 'warning': return 'bg-[#0c2a1c] hover:bg-[#16462d] text-[#7ea24e] border border-[#7ea24e]/30';
-      case 'success': return 'bg-[#16462d] hover:bg-[#0c2a1c] text-white';
-      default: return 'bg-[#0c2a1c] hover:bg-[#16462d] text-white';
+      case 'warning': return 'bg-[#2d1106] hover:bg-[#6b2e0c] text-[#e9c79b] border border-[#e06c32]/40';
+      case 'success': return 'bg-[#6b2e0c] hover:bg-[#2d1106] text-white';
+      default: return 'bg-[#2d1106] hover:bg-[#6b2e0c] text-white';
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-[#071a11]/70 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-[32px] w-full max-w-sm shadow-2xl overflow-hidden border border-[#ded5c4]/60 animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 bg-[#1f0b04]/75 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-[32px] w-full max-w-sm shadow-2xl overflow-hidden border border-[#e9c79b]/60 animate-in zoom-in-95 duration-200">
         <div className="p-8 text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-[#f4f3ef] rounded-full flex items-center justify-center mb-2 border border-[#ded5c4]/40">
+          <div className="mx-auto w-16 h-16 bg-[#f4eddf] rounded-full flex items-center justify-center mb-2 border border-[#e9c79b]/50">
             {getIcon()}
           </div>
           
           <div className="space-y-2 min-w-0">
-            <h3 className="text-lg font-black text-[#0c2a1c] uppercase tracking-tight truncate">{title}</h3>
+            <h3 className="text-lg font-black text-[#2d1106] uppercase tracking-tight truncate">{title}</h3>
             <p className="text-xs font-semibold text-slate-500 leading-relaxed uppercase opacity-80 break-words">{message}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-4">
             <button 
               onClick={onClose}
-              className="py-3.5 px-4 bg-[#f4f3ef] hover:bg-[#ded5c4]/60 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 whitespace-nowrap truncate"
+              className="py-3.5 px-4 bg-[#f4eddf] hover:bg-[#e9c79b]/60 text-[#2d1106]/70 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 whitespace-nowrap truncate"
             >
               {cancelText}
             </button>

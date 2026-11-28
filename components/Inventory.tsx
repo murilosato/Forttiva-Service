@@ -458,12 +458,12 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0c2a1c] flex items-center justify-center text-[#7ea24e] shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#2d1106] flex items-center justify-center text-[#e06c32] shadow-md">
               <Warehouse size={22} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">Almoxarifado Central</h2>
-              <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest">
+              <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">Almoxarifado Central</h2>
+              <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest">
                 Gestão de Insumos, Ferramental e Controle de Retiradas Forttiva
               </p>
             </div>
@@ -477,7 +477,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               onClick={() => setActiveTab('stock')} 
               className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-black text-[10px] uppercase flex items-center justify-center gap-2 transition-all ${
                 activeTab === 'stock' 
-                  ? 'bg-[#0c2a1c] text-white shadow-md' 
+                  ? 'bg-[#2d1106] text-white shadow-md' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -499,7 +499,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               onClick={() => setActiveTab('history')} 
               className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-black text-[10px] uppercase flex items-center justify-center gap-2 transition-all ${
                 activeTab === 'history' 
-                  ? 'bg-[#0c2a1c] text-white shadow-md' 
+                  ? 'bg-[#2d1106] text-white shadow-md' 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -510,7 +510,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
 
           <button 
             onClick={() => setShowAddForm(true)} 
-            className="w-full sm:w-auto bg-[#16462d] text-white px-5 py-2.5 rounded-2xl font-black text-[10px] uppercase shadow-lg flex items-center justify-center gap-2 hover:bg-[#23633c] transition-all active:scale-95 shrink-0"
+            className="w-full sm:w-auto bg-[#6b2e0c] text-white px-5 py-2.5 rounded-2xl font-black text-[10px] uppercase shadow-lg flex items-center justify-center gap-2 hover:bg-[#8a3b11] transition-all active:scale-95 shrink-0"
           >
             <Plus size={16} /> CADASTRAR ITEM
           </button>
@@ -522,7 +522,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
         <div className="bg-white p-5 rounded-[28px] border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Itens Cadastrados</span>
-            <p className="text-2xl font-black text-[#0c2a1c] mt-1">{state.inventory.length}</p>
+            <p className="text-2xl font-black text-[#2d1106] mt-1">{state.inventory.length}</p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700">
             <Layers size={22} />
@@ -544,9 +544,9 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
         <div className="bg-white p-5 rounded-[28px] border border-slate-200/80 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Patrimônio em Estoque</span>
-            <p className="text-2xl font-black text-[#16462d] mt-1">{formatMoney(totalInventoryValue)}</p>
+            <p className="text-2xl font-black text-[#6b2e0c] mt-1">{formatMoney(totalInventoryValue)}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#0c2a1c]/5 flex items-center justify-center text-[#16462d]">
+          <div className="w-12 h-12 rounded-2xl bg-[#2d1106]/5 flex items-center justify-center text-[#6b2e0c]">
             <Package size={22} />
           </div>
         </div>
@@ -561,7 +561,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-rose-600 inline-block animate-pulse"></span>
-                <h3 className="text-base font-black text-[#0c2a1c] uppercase tracking-tight">
+                <h3 className="text-base font-black text-[#2d1106] uppercase tracking-tight">
                   Formulário Amplo de Registro de Retirada
                 </h3>
               </div>
@@ -579,7 +579,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
             <div className="relative">
               <div className="flex justify-between items-center mb-2">
                 <label className="text-[11px] font-black text-slate-700 uppercase tracking-wide flex items-center gap-2">
-                  <Package size={15} className="text-[#16462d]"/> 
+                  <Package size={15} className="text-[#6b2e0c]"/> 
                   <span>1. Selecionar Produto do Almoxarifado *</span>
                 </label>
                 {selectedItemObject && (
@@ -593,7 +593,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" size={22} />
                 <input 
                   type="text"
-                  className="w-full bg-slate-50 border-2 border-slate-200 pl-14 pr-12 py-5 rounded-[22px] text-sm font-black text-slate-800 outline-none focus:bg-white focus:border-[#16462d] transition-all uppercase shadow-inner placeholder:text-slate-400" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 pl-14 pr-12 py-5 rounded-[22px] text-sm font-black text-slate-800 outline-none focus:bg-white focus:border-[#6b2e0c] transition-all uppercase shadow-inner placeholder:text-slate-400" 
                   placeholder="DIGITE O NOME DO ITEM (EX: FIO DE NYLON, ÓLEO 2T, ROÇADEIRA, BOTINA, LÂMINA...)" 
                   value={itemSearchText} 
                   onFocus={() => setIsDropdownOpen(true)} 
@@ -691,7 +691,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[10px] font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <Calendar size={13} className="text-[#16462d]"/> Data da Retirada *
+                    <Calendar size={13} className="text-[#6b2e0c]"/> Data da Retirada *
                   </label>
                   <span className="text-[8px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md uppercase">
                     Automática
@@ -699,7 +699,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 </div>
                 <input 
                   type="date"
-                  className="w-full bg-slate-50 border-2 border-slate-200 px-4 py-4 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#16462d] transition-all shadow-sm"
+                  className="w-full bg-slate-50 border-2 border-slate-200 px-4 py-4 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#6b2e0c] transition-all shadow-sm"
                   value={movementDate}
                   onChange={e => setMovementDate(e.target.value)}
                 />
@@ -709,7 +709,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               <div className="space-y-1.5 relative md:col-span-1 lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <label className="text-[10px] font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <UserCheck size={13} className="text-[#16462d]"/> Quem Retirou o Item (Responsável) *
+                    <UserCheck size={13} className="text-[#6b2e0c]"/> Quem Retirou o Item (Responsável) *
                   </label>
                   <div className="flex items-center gap-1">
                     <span className="text-[8px] font-bold text-slate-400 uppercase mr-1">Atalhos rápidos:</span>
@@ -722,7 +722,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                       }}
                       className={`text-[8px] font-black px-2.5 py-0.5 rounded-md transition-all uppercase ${
                         withdrawnBy.toLowerCase() === 'murilo'
-                          ? 'bg-[#0c2a1c] text-white shadow-xs'
+                          ? 'bg-[#2d1106] text-white shadow-xs'
                           : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
                       }`}
                     >
@@ -737,7 +737,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                       }}
                       className={`text-[8px] font-black px-2.5 py-0.5 rounded-md transition-all uppercase ${
                         withdrawnBy.toLowerCase() === 'brenda'
-                          ? 'bg-[#0c2a1c] text-white shadow-xs'
+                          ? 'bg-[#2d1106] text-white shadow-xs'
                           : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
                       }`}
                     >
@@ -753,7 +753,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                         }}
                         className={`text-[8px] font-black px-2.5 py-0.5 rounded-md transition-all uppercase ${
                           withdrawnBy.toLowerCase() === state.currentUser.name.toLowerCase().trim()
-                            ? 'bg-[#0c2a1c] text-white shadow-xs'
+                            ? 'bg-[#2d1106] text-white shadow-xs'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
                         }`}
                       >
@@ -766,7 +766,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <div className="relative">
                   <input 
                     type="text"
-                    className="w-full bg-slate-50 border-2 border-slate-200 px-4 py-4 pr-10 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#16462d] transition-all uppercase shadow-sm placeholder:text-slate-400"
+                    className="w-full bg-slate-50 border-2 border-slate-200 px-4 py-4 pr-10 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#6b2e0c] transition-all uppercase shadow-sm placeholder:text-slate-400"
                     placeholder="DIGITE OU SELECIONE (MURILO, BRENDA OU COLABORADOR ATIVO)..."
                     value={withdrawnBy}
                     onFocus={() => {
@@ -809,16 +809,16 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                     {/* Grupo: Gestão / Administração */}
                     {filteredWithdrawalOptions.managers.length > 0 && (
                       <div className="py-1">
-                        <div className="px-2 py-1 text-[8px] font-black uppercase text-[#4b6f34] tracking-wider flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#16462d]" />
+                        <div className="px-2 py-1 text-[8px] font-black uppercase text-[#b0551f] tracking-wider flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#6b2e0c]" />
                           Administração & Gestão
                         </div>
                         {filteredWithdrawalOptions.managers.map(mgr => (
                           <button
                             key={mgr}
                             type="button"
-                            className={`w-full text-left p-3 hover:bg-emerald-50/70 rounded-xl transition-all flex items-center justify-between text-xs cursor-pointer ${
-                              withdrawnBy.toLowerCase() === mgr.toLowerCase() ? 'bg-emerald-50 text-[#16462d] font-black' : 'text-slate-800'
+                            className={`w-full text-left p-3 hover:bg-[#f4eddf]/70 rounded-xl transition-all flex items-center justify-between text-xs cursor-pointer ${
+                              withdrawnBy.toLowerCase() === mgr.toLowerCase() ? 'bg-[#f4eddf] text-[#6b2e0c] font-black' : 'text-slate-800'
                             }`}
                             onClick={() => {
                               setWithdrawnBy(mgr);
@@ -829,10 +829,10 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                             <span className="font-black uppercase flex items-center gap-2">
                               {mgr}
                               {mgr.toLowerCase() === 'murilo' && (
-                                <span className="text-[7.5px] px-1.5 py-0.5 rounded-md bg-[#0c2a1c] text-white">ADMIN</span>
+                                <span className="text-[7.5px] px-1.5 py-0.5 rounded-md bg-[#2d1106] text-white">ADMIN</span>
                               )}
                               {mgr.toLowerCase() === 'brenda' && (
-                                <span className="text-[7.5px] px-1.5 py-0.5 rounded-md bg-[#16462d] text-white">GESTÃO</span>
+                                <span className="text-[7.5px] px-1.5 py-0.5 rounded-md bg-[#6b2e0c] text-white">GESTÃO</span>
                               )}
                             </span>
                             <span className="text-[9px] font-bold text-slate-400 uppercase">Responsável</span>
@@ -843,7 +843,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
 
                     {/* Grupo: Colaboradores em Ativa */}
                     <div className="py-1 border-t border-slate-100">
-                      <div className="px-2 py-1 text-[8px] font-black uppercase text-[#16462d] tracking-wider flex items-center justify-between">
+                      <div className="px-2 py-1 text-[8px] font-black uppercase text-[#6b2e0c] tracking-wider flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                           Colaboradores em Ativa ({filteredWithdrawalOptions.employees.length})
@@ -906,7 +906,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               </label>
               <input 
                 type="text"
-                className="w-full bg-slate-50 border-2 border-slate-200 px-5 py-4 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#16462d] transition-all uppercase shadow-sm placeholder:text-slate-400"
+                className="w-full bg-slate-50 border-2 border-slate-200 px-5 py-4 rounded-2xl font-black text-xs text-slate-800 outline-none focus:bg-white focus:border-[#6b2e0c] transition-all uppercase shadow-sm placeholder:text-slate-400"
                 placeholder="EX: OBRA CENTRO / EQUIPE DE ROÇADA MEQ / MANUTENÇÃO PREDIAL / SERVIÇO ZONA NORTE"
                 value={movementDest}
                 onChange={e => setMovementDest(e.target.value)}
@@ -917,7 +917,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
             {selectedItemObject && (
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#16462d]">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#6b2e0c]">
                     <Package size={20} />
                   </div>
                   <div>
@@ -955,7 +955,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
           {/* Terminal de Lançamento Rápido no topo */}
           <div className="bg-white p-6 sm:p-8 rounded-[36px] border border-slate-200/80 shadow-lg relative z-30 overflow-hidden">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-[10px] font-black text-[#4b6f34] uppercase tracking-[0.2em] flex items-center gap-2 border-l-4 border-[#7ea24e] pl-3">
+              <h3 className="text-[10px] font-black text-[#b0551f] uppercase tracking-[0.2em] flex items-center gap-2 border-l-4 border-[#e06c32] pl-3">
                 <ArrowRightLeft size={16}/> Terminal Rápido de Movimentação e Precificação
               </h3>
               <span className="text-[9px] font-bold text-slate-400 uppercase">
@@ -972,7 +972,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                   <input 
-                    className="w-full bg-slate-50 border-2 border-slate-200 pl-11 pr-4 py-3.5 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#0c2a1c] transition-all uppercase shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 pl-11 pr-4 py-3.5 rounded-2xl text-xs font-black outline-none focus:bg-white focus:border-[#2d1106] transition-all uppercase shadow-sm" 
                     placeholder="DIGITE PARA BUSCAR..." 
                     value={itemSearchText} 
                     onFocus={() => setIsDropdownOpen(true)} 
@@ -1018,7 +1018,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <label className="text-[10px] font-black text-slate-500 uppercase mb-1.5 ml-1 block">Qtd</label>
                 <input 
                   type="text" 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm text-center" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm text-center" 
                   value={movementQty} 
                   onChange={e => setMovementQty(e.target.value)} 
                 />
@@ -1029,7 +1029,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <label className="text-[10px] font-black text-slate-500 uppercase mb-1.5 ml-1 block">V. Unitário (R$)</label>
                 <input 
                   type="text" 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                   placeholder="0,00" 
                   value={movementPrice} 
                   onChange={e => setMovementPrice(e.target.value)} 
@@ -1040,7 +1040,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               <div className="md:col-span-4">
                 <label className="text-[10px] font-black text-slate-500 uppercase mb-1.5 ml-1 block">Destino / Aplicação</label>
                 <input 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm uppercase placeholder:text-slate-400" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-3.5 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm uppercase placeholder:text-slate-400" 
                   placeholder="EX: OBRA CENTRO / EQUIPE 1" 
                   value={movementDest} 
                   onChange={e => setMovementDest(e.target.value)} 
@@ -1051,15 +1051,15 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
             {/* Linha com Responsável Automático e Botões */}
             <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-3">
               <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 w-full md:w-auto">
-                <UserCheck size={14} className="text-[#16462d]"/>
+                <UserCheck size={14} className="text-[#6b2e0c]"/>
                 <span>Responsável Automático:</span>
-                <span className="font-black text-[#0c2a1c] bg-slate-100 px-2 py-0.5 rounded-md uppercase">
+                <span className="font-black text-[#2d1106] bg-slate-100 px-2 py-0.5 rounded-md uppercase">
                   {withdrawnBy || state.currentUser?.name || 'Administrador'}
                 </span>
                 <span className="text-slate-300">|</span>
-                <Calendar size={14} className="text-[#16462d]"/>
+                <Calendar size={14} className="text-[#6b2e0c]"/>
                 <span>Data:</span>
-                <span className="font-black text-[#0c2a1c] bg-slate-100 px-2 py-0.5 rounded-md">
+                <span className="font-black text-[#2d1106] bg-slate-100 px-2 py-0.5 rounded-md">
                   {movementDate.split('-').reverse().join('/')}
                 </span>
               </div>
@@ -1075,7 +1075,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <button 
                   type="button"
                   onClick={handleRegisterEntry} 
-                  className="flex-1 md:flex-none bg-[#0c2a1c] hover:bg-[#16462d] text-white px-5 py-3 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                  className="flex-1 md:flex-none bg-[#2d1106] hover:bg-[#6b2e0c] text-white px-5 py-3 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
                 >
                   <Plus size={14}/> ENTRADA (+)
                 </button>
@@ -1095,7 +1095,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                     placeholder="Filtrar nesta tabela..."
                     value={tableSearchText}
                     onChange={e => setTableSearchText(e.target.value)}
-                    className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2 rounded-xl text-[10px] font-black uppercase outline-none focus:border-[#0c2a1c]"
+                    className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2 rounded-xl text-[10px] font-black uppercase outline-none focus:border-[#2d1106]"
                   />
                 </div>
                 <div className="flex items-center gap-2 text-slate-500 font-black text-[10px] uppercase tracking-wider">
@@ -1105,7 +1105,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
 
               <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
                 <select 
-                  className="bg-white border border-slate-200 px-3 py-2 rounded-xl text-[9px] font-black uppercase outline-none focus:border-[#0c2a1c]"
+                  className="bg-white border border-slate-200 px-3 py-2 rounded-xl text-[9px] font-black uppercase outline-none focus:border-[#2d1106]"
                   value={categoryFilter}
                   onChange={e => setCategoryFilter(e.target.value)}
                 >
@@ -1170,13 +1170,13 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                               <span className="text-slate-900">{item.name}</span>
                               <button 
                                 onClick={() => handleStartEditItem(item)}
-                                className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-[#16462d] transition-all rounded hover:bg-slate-100"
+                                className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-[#6b2e0c] transition-all rounded hover:bg-slate-100"
                                 title="Editar nome e dados deste item"
                               >
                                 <Edit2 size={13} />
                               </button>
                             </div>
-                            <p className="text-[8px] text-[#4b6f34] font-bold uppercase tracking-wider mt-0.5">{item.category}</p>
+                            <p className="text-[8px] text-[#b0551f] font-bold uppercase tracking-wider mt-0.5">{item.category}</p>
                           </td>
 
                           {/* Saldo Atual */}
@@ -1198,7 +1198,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                                 <>
                                   <input 
                                     autoFocus
-                                    className="w-20 bg-white border border-slate-300 rounded px-2 py-1 text-right text-[10px] font-black outline-none focus:border-[#0c2a1c]"
+                                    className="w-20 bg-white border border-slate-300 rounded px-2 py-1 text-right text-[10px] font-black outline-none focus:border-[#2d1106]"
                                     value={editingPrice.value}
                                     onChange={e => setEditingPrice({...editingPrice, value: e.target.value})}
                                   />
@@ -1210,7 +1210,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                                   <span className="text-slate-600 font-bold">{formatMoney(item.unitValue || 0)}</span>
                                   <button 
                                     onClick={() => setEditingPrice({ id: item.id, value: String(item.unitValue || 0).replace('.', ',') })}
-                                    className="p-1 text-slate-300 group-hover/price:text-[#16462d] transition-colors"
+                                    className="p-1 text-slate-300 group-hover/price:text-[#6b2e0c] transition-colors"
                                     title="Editar preço rápido"
                                   >
                                     <Edit2 size={11}/>
@@ -1244,7 +1244,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                               {/* Botão de Edição Completa do Item */}
                               <button 
                                 onClick={() => handleStartEditItem(item)} 
-                                className="px-2.5 py-1.5 text-[#0c2a1c] bg-[#ded5c4]/40 hover:bg-[#ded5c4] rounded-xl text-[9px] font-black uppercase transition-all flex items-center gap-1"
+                                className="px-2.5 py-1.5 text-[#2d1106] bg-[#e9c79b]/40 hover:bg-[#e9c79b] rounded-xl text-[9px] font-black uppercase transition-all flex items-center gap-1"
                                 title="Editar Material (Nome, Categoria, Estoque, Preço)"
                               >
                                 <Edit2 size={12}/>
@@ -1297,8 +1297,8 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
         <div className="bg-white rounded-[32px] border border-slate-200/80 shadow-sm overflow-hidden animate-in fade-in duration-200">
           <div className="p-6 border-b bg-slate-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <h3 className="text-xs font-black uppercase text-[#0c2a1c] tracking-wider flex items-center gap-2">
-                <History size={16} className="text-[#16462d]"/> Histórico Detalhado de Movimentações
+              <h3 className="text-xs font-black uppercase text-[#2d1106] tracking-wider flex items-center gap-2">
+                <History size={16} className="text-[#6b2e0c]"/> Histórico Detalhado de Movimentações
               </h3>
               <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">
                 Registro de todas as entradas, retiradas, responsáveis e datas
@@ -1403,8 +1403,8 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
           >
             <div className="flex justify-between items-center border-b pb-5">
               <div>
-                <h3 className="text-base font-black uppercase text-[#0c2a1c] tracking-tight flex items-center gap-2">
-                  <Edit2 size={18} className="text-[#16462d]"/> Editar Material do Almoxarifado
+                <h3 className="text-base font-black uppercase text-[#2d1106] tracking-tight flex items-center gap-2">
+                  <Edit2 size={18} className="text-[#6b2e0c]"/> Editar Material do Almoxarifado
                 </h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-1">
                   Corrija o nome, categoria, saldo ou valores do item selecionado
@@ -1427,7 +1427,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 </label>
                 <input 
                   required 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                   placeholder="EX: FIO DE NYLON 3.0MM QUADRADO" 
                   value={editFormData.name} 
                   onChange={e => setEditFormData({...editFormData, name: e.target.value})} 
@@ -1441,7 +1441,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 </label>
                 <select 
                   required 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                   value={editFormData.category} 
                   onChange={e => setEditFormData({...editFormData, category: e.target.value})}
                 >
@@ -1460,7 +1460,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   </label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                     value={editFormData.currentQty} 
                     onChange={e => setEditFormData({...editFormData, currentQty: e.target.value})} 
                   />
@@ -1471,7 +1471,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   </label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                     value={editFormData.unitValue} 
                     onChange={e => setEditFormData({...editFormData, unitValue: e.target.value})} 
                   />
@@ -1486,7 +1486,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   </label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                     value={editFormData.minQty} 
                     onChange={e => setEditFormData({...editFormData, minQty: e.target.value})} 
                   />
@@ -1497,7 +1497,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   </label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] shadow-sm" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] shadow-sm" 
                     value={editFormData.idealQty} 
                     onChange={e => setEditFormData({...editFormData, idealQty: e.target.value})} 
                   />
@@ -1516,7 +1516,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               <button 
                 disabled={isLoading} 
                 type="submit" 
-                className="flex-1 bg-[#16462d] hover:bg-[#23633c] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
+                className="flex-1 bg-[#6b2e0c] hover:bg-[#8a3b11] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
               >
                 {isLoading ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>}
                 SALVAR ALTERAÇÕES
@@ -1540,7 +1540,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                     {activeMovement.type === 'in' ? 'Registrar Entrada de Material' : 'Registrar Retirada de Material'}
                   </h3>
                 </div>
-                <p className="text-xs font-black text-[#16462d] uppercase mt-1">
+                <p className="text-xs font-black text-[#6b2e0c] uppercase mt-1">
                   Item: {activeMovement.item.name} (Saldo atual: {activeMovement.item.currentQty})
                 </p>
               </div>
@@ -1552,11 +1552,11 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 {/* Data Automática */}
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 flex items-center gap-1">
-                    <Calendar size={13} className="text-[#16462d]"/> Data da Movimentação (Automática)
+                    <Calendar size={13} className="text-[#6b2e0c]"/> Data da Movimentação (Automática)
                   </label>
                   <input 
                     type="date"
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={modalDate} 
                     onChange={e => setModalDate(e.target.value)} 
                   />
@@ -1566,7 +1566,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <div className="space-y-1 relative">
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <label className="text-[10px] font-black text-slate-500 uppercase ml-1 flex items-center gap-1">
-                      <UserCheck size={13} className="text-[#16462d]"/> {activeMovement.type === 'out' ? 'Quem Retirou o Item' : 'Responsável pela Entrada'}
+                      <UserCheck size={13} className="text-[#6b2e0c]"/> {activeMovement.type === 'out' ? 'Quem Retirou o Item' : 'Responsável pela Entrada'}
                     </label>
                     <div className="flex items-center gap-1">
                       <button
@@ -1577,7 +1577,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                           setIsModalEmployeeDropdownOpen(false);
                         }}
                         className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase transition-all ${
-                          modalWithdrawnBy.toLowerCase() === 'murilo' ? 'bg-[#0c2a1c] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
+                          modalWithdrawnBy.toLowerCase() === 'murilo' ? 'bg-[#2d1106] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
                         }`}
                       >
                         Murilo
@@ -1590,7 +1590,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                           setIsModalEmployeeDropdownOpen(false);
                         }}
                         className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase transition-all ${
-                          modalWithdrawnBy.toLowerCase() === 'brenda' ? 'bg-[#0c2a1c] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
+                          modalWithdrawnBy.toLowerCase() === 'brenda' ? 'bg-[#2d1106] text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
                         }`}
                       >
                         Brenda
@@ -1612,7 +1612,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   </div>
                   <input 
                     type="text"
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] uppercase" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] uppercase" 
                     placeholder="DIGITE OU SELECIONE (MURILO, BRENDA OU COLABORADOR ATIVO)..."
                     value={modalWithdrawnBy} 
                     onFocus={() => {
@@ -1635,12 +1635,12 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                       {/* Gestores */}
                       {filteredModalOptions.managers.length > 0 && (
                         <div className="py-1">
-                          <div className="px-2 py-0.5 text-[8px] font-black uppercase text-[#4b6f34]">Gestão & Administração</div>
+                          <div className="px-2 py-0.5 text-[8px] font-black uppercase text-[#b0551f]">Gestão & Administração</div>
                           {filteredModalOptions.managers.map(mgr => (
                             <button
                               key={mgr}
                               type="button"
-                              className="w-full text-left p-2 hover:bg-emerald-50 rounded-xl text-xs font-black uppercase text-slate-800 flex justify-between items-center cursor-pointer"
+                              className="w-full text-left p-2 hover:bg-[#f4eddf] rounded-xl text-xs font-black uppercase text-slate-800 flex justify-between items-center cursor-pointer"
                               onClick={() => {
                                 setModalWithdrawnBy(mgr);
                                 setModalEmployeeSearchText('');
@@ -1650,13 +1650,13 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                               <span className="flex items-center gap-1.5">
                                 {mgr}
                                 {mgr.toLowerCase() === 'murilo' && (
-                                  <span className="text-[7px] px-1 py-0.2 bg-[#0c2a1c] text-white rounded">ADMIN</span>
+                                  <span className="text-[7px] px-1 py-0.2 bg-[#2d1106] text-white rounded">ADMIN</span>
                                 )}
                                 {mgr.toLowerCase() === 'brenda' && (
-                                  <span className="text-[7px] px-1 py-0.2 bg-[#16462d] text-white rounded">GESTÃO</span>
+                                  <span className="text-[7px] px-1 py-0.2 bg-[#6b2e0c] text-white rounded">GESTÃO</span>
                                 )}
                               </span>
-                              <span className="text-[8px] text-emerald-800 font-bold">RESPONSÁVEL</span>
+                              <span className="text-[8px] text-[#6b2e0c] font-bold">RESPONSÁVEL</span>
                             </button>
                           ))}
                         </div>
@@ -1664,7 +1664,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
 
                       {/* Colaboradores em Ativa */}
                       <div className="py-1 border-t border-slate-100">
-                        <div className="px-2 py-0.5 text-[8px] font-black uppercase text-[#16462d] flex justify-between items-center">
+                        <div className="px-2 py-0.5 text-[8px] font-black uppercase text-[#6b2e0c] flex justify-between items-center">
                           <span>Colaboradores em Ativa ({filteredModalOptions.employees.length})</span>
                           <span className="text-[7px] bg-emerald-100 text-emerald-800 px-1 py-0.2 rounded font-black">ATIVOS</span>
                         </div>
@@ -1702,7 +1702,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1">Quantidade a Movimentar</label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={movementQty} 
                     onChange={e => setMovementQty(e.target.value)} 
                   />
@@ -1713,7 +1713,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                     <label className="text-[10px] font-black text-slate-500 uppercase ml-1">Valor Unitário da Entrada (R$)</label>
                     <input 
                       type="text" 
-                      className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                      className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                       placeholder="0,00" 
                       value={movementPrice} 
                       onChange={e => setMovementPrice(e.target.value)} 
@@ -1734,7 +1734,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   {activeMovement.type === 'in' ? 'Origem / Fornecedor / NF' : 'Destino / Obra / Local da Aplicação'}
                 </label>
                 <input 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c] uppercase" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106] uppercase" 
                   placeholder={activeMovement.type === 'in' ? "EX: COMPRA NF 123 - DISTRIBUIDORA" : "EX: OBRA CENTRO / EQUIPE ROÇADA"} 
                   value={movementDest} 
                   onChange={e => setMovementDest(e.target.value)} 
@@ -1776,7 +1776,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
           >
             <div className="flex justify-between items-center border-b pb-5">
               <div>
-                <h3 className="text-base font-black uppercase text-[#0c2a1c] tracking-tight">Cadastrar Novo Material</h3>
+                <h3 className="text-base font-black uppercase text-[#2d1106] tracking-tight">Cadastrar Novo Material</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">Almoxarifado Central Forttiva</p>
               </div>
               <button type="button" onClick={() => setShowAddForm(false)} className="text-slate-400 hover:text-slate-900 p-2"><X size={20}/></button>
@@ -1787,7 +1787,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Nomenclatura do Material *</label>
                 <input 
                   required 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#2d1106]" 
                   placeholder="EX: FIO DE NYLON 3.0MM" 
                   value={newItem.name} 
                   onChange={e => setNewItem({...newItem, name: e.target.value})} 
@@ -1798,7 +1798,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                 <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Categoria *</label>
                 <select 
                   required 
-                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                  className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-xs font-black uppercase outline-none focus:bg-white focus:border-[#2d1106]" 
                   value={newItem.category} 
                   onChange={e => setNewItem({...newItem, category: e.target.value})}
                 >
@@ -1812,7 +1812,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Saldo Inicial</label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={newItem.currentQty} 
                     onChange={e => setNewItem({...newItem, currentQty: e.target.value})} 
                   />
@@ -1821,7 +1821,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Valor Unit. (R$)</label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={newItem.unitValue} 
                     onChange={e => setNewItem({...newItem, unitValue: e.target.value})} 
                   />
@@ -1833,7 +1833,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Mínimo Crítico</label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={newItem.minQty} 
                     onChange={e => setNewItem({...newItem, minQty: e.target.value})} 
                   />
@@ -1842,7 +1842,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
                   <label className="text-[10px] font-black text-slate-500 uppercase ml-1 block">Quantidade Ideal</label>
                   <input 
                     type="text" 
-                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#0c2a1c]" 
+                    className="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl font-black text-xs outline-none focus:bg-white focus:border-[#2d1106]" 
                     value={newItem.idealQty} 
                     onChange={e => setNewItem({...newItem, idealQty: e.target.value})} 
                   />
@@ -1861,7 +1861,7 @@ const Inventory: React.FC<InventoryProps> = ({ state, setState, notify }) => {
               <button 
                 disabled={isLoading} 
                 type="submit" 
-                className="flex-1 bg-[#16462d] hover:bg-[#23633c] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
+                className="flex-1 bg-[#6b2e0c] hover:bg-[#8a3b11] text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-wider shadow-xl transition-all flex items-center justify-center gap-2"
               >
                 {isLoading ? <Loader2 className="animate-spin" size={16}/> : <Plus size={16}/>}
                 CADASTRAR MATERIAL

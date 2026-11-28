@@ -855,26 +855,26 @@ const DRE: React.FC<DREProps> = ({ state, setState, notify }) => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-2xl bg-[#eaf0e3] border border-[#7ea24e]/30 flex items-center justify-center text-[#16462d]">
+            <div className="w-10 h-10 rounded-2xl bg-[#f4eddf] border border-[#e06c32]/30 flex items-center justify-center text-[#6b2e0c]">
               <TrendingUp size={20} />
             </div>
-            <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">
+            <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">
               DRE Gerencial & Custos Recorrentes
             </h2>
           </div>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-0.5">
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-0.5">
             Demonstração de Resultado do Exercício e Custos Forttiva
           </p>
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex items-center gap-2 bg-[#e8e7e1] p-1.5 rounded-2xl border border-slate-200">
+        <div className="flex items-center gap-2 bg-[#eadfce] p-1.5 rounded-2xl border border-slate-200">
           <button
             onClick={() => setActiveView('monthly')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all truncate ${
               activeView === 'monthly'
-                ? 'bg-white text-[#0c2a1c] shadow-sm'
-                : 'text-slate-600 hover:text-[#0c2a1c]'
+                ? 'bg-white text-[#2d1106] shadow-sm'
+                : 'text-slate-600 hover:text-[#2d1106]'
             }`}
           >
             <FileSpreadsheet size={14} className="shrink-0" />
@@ -884,14 +884,14 @@ const DRE: React.FC<DREProps> = ({ state, setState, notify }) => {
             onClick={() => setActiveView('recurring')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all truncate ${
               activeView === 'recurring'
-                ? 'bg-white text-[#0c2a1c] shadow-sm'
-                : 'text-slate-600 hover:text-[#0c2a1c]'
+                ? 'bg-white text-[#2d1106] shadow-sm'
+                : 'text-slate-600 hover:text-[#2d1106]'
             }`}
           >
             <Repeat size={14} className="shrink-0" />
             <span className="truncate">Custos Recorrentes</span>
             {recurringEntries.length > 0 && (
-              <span className="bg-[#7ea24e] text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0">
+              <span className="bg-[#e06c32] text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0">
                 {recurringEntries.filter(r => r.active).length}
               </span>
             )}

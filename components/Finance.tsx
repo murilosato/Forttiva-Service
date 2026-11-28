@@ -137,22 +137,22 @@ const Finance: React.FC<FinanceProps> = ({ state, setState, notify }) => {
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
-          <h2 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight">Fluxo de Caixa</h2>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-1">Saldos Unificados Cloud Forttiva</p>
+          <h2 className="text-xl font-black text-[#2d1106] uppercase tracking-tight">Fluxo de Caixa</h2>
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-1">Saldos Unificados Cloud Forttiva</p>
         </div>
-        <button onClick={handleOpenForm} className="bg-[#0c2a1c] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#16462d] transition-all flex items-center justify-center gap-2 shadow-xl active:scale-95 shrink-0">
+        <button onClick={handleOpenForm} className="bg-[#2d1106] text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-wider hover:bg-[#6b2e0c] transition-all flex items-center justify-center gap-2 shadow-xl active:scale-95 shrink-0">
           <Plus size={18} /> Novo Registro
         </button>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white p-6 rounded-[32px] border border-slate-200/80 shadow-sm flex items-center gap-4 min-w-0">
-           <div className="w-12 h-12 bg-[#eaf0e3] text-[#16462d] rounded-xl flex items-center justify-center shrink-0"><ArrowUpCircle size={24} /></div>
+           <div className="w-12 h-12 bg-[#f4eddf] text-[#6b2e0c] rounded-xl flex items-center justify-center shrink-0"><ArrowUpCircle size={24} /></div>
            <div className="min-w-0">
-             <p className="text-[8px] font-black text-[#4b6f34] uppercase tracking-wider truncate">
+             <p className="text-[8px] font-black text-[#b0551f] uppercase tracking-wider truncate">
                Receitas {(startDate || endDate || categoryFilter.length > 0 || searchQuery) ? 'Filtradas' : 'Totais'}
              </p>
-             <p className="text-lg font-black text-[#16462d] truncate">{formatMoney(totalIn)}</p>
+             <p className="text-lg font-black text-[#6b2e0c] truncate">{formatMoney(totalIn)}</p>
            </div>
         </div>
         <div className="bg-white p-6 rounded-[32px] border border-slate-200/80 shadow-sm flex items-center gap-4 min-w-0">
@@ -164,11 +164,11 @@ const Finance: React.FC<FinanceProps> = ({ state, setState, notify }) => {
              <p className="text-lg font-black text-rose-600 truncate">{formatMoney(totalOut)}</p>
            </div>
         </div>
-        <div className="bg-[#0c2a1c] text-white p-6 rounded-[32px] shadow-2xl flex items-center gap-4 border border-[#7ea24e]/20 min-w-0">
-           <div className="w-12 h-12 bg-white/10 text-[#7ea24e] rounded-xl flex items-center justify-center shrink-0"><Wallet size={24} /></div>
+        <div className="bg-[#2d1106] text-white p-6 rounded-[32px] shadow-2xl flex items-center gap-4 border border-[#e06c32]/20 min-w-0">
+           <div className="w-12 h-12 bg-white/10 text-[#e06c32] rounded-xl flex items-center justify-center shrink-0"><Wallet size={24} /></div>
            <div className="min-w-0">
-             <p className="text-[8px] font-black text-[#9bb779] uppercase tracking-wider truncate">Saldo no Período</p>
-             <p className={`text-lg font-black truncate ${totalBalance >= 0 ? 'text-[#7ea24e]' : 'text-rose-400'}`}>{formatMoney(totalBalance)}</p>
+             <p className="text-[8px] font-black text-[#e9c79b] uppercase tracking-wider truncate">Saldo no Período</p>
+             <p className={`text-lg font-black truncate ${totalBalance >= 0 ? 'text-[#e06c32]' : 'text-rose-400'}`}>{formatMoney(totalBalance)}</p>
            </div>
         </div>
       </div>

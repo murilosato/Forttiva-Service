@@ -279,16 +279,16 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
     <div className="space-y-6">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
         <div className="min-w-0">
-          <h2 className="text-xl font-black text-slate-900 tracking-tight uppercase truncate">Auditoria & Relatórios</h2>
-          <p className="text-[10px] text-[#4b6f34] font-black uppercase tracking-widest truncate">Sincronização Cloud Forttiva</p>
+          <h2 className="text-xl font-black text-[#2d1106] tracking-tight uppercase truncate">Auditoria & Relatórios</h2>
+          <p className="text-[10px] text-[#b0551f] font-black uppercase tracking-widest truncate">Sincronização Cloud Forttiva</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex bg-slate-200 p-1 rounded-xl">
-             <button onClick={() => setViewMode('employees')} className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all whitespace-nowrap ${viewMode === 'employees' ? 'bg-[#0c2a1c] text-[#7ea24e] shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>Acertos de Equipe</button>
-             <button onClick={() => setViewMode('production')} className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all whitespace-nowrap ${viewMode === 'production' ? 'bg-[#0c2a1c] text-[#7ea24e] shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>Relatório Produção</button>
+          <div className="flex bg-[#eadfce] p-1 rounded-xl">
+             <button onClick={() => setViewMode('employees')} className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all whitespace-nowrap ${viewMode === 'employees' ? 'bg-[#2d1106] text-[#e06c32] shadow-sm' : 'text-slate-600 hover:text-[#2d1106]'}`}>Acertos de Equipe</button>
+             <button onClick={() => setViewMode('production')} className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase transition-all whitespace-nowrap ${viewMode === 'production' ? 'bg-[#2d1106] text-[#e06c32] shadow-sm' : 'text-slate-600 hover:text-[#2d1106]'}`}>Relatório Produção</button>
           </div>
           <div className="flex items-center gap-2 bg-white border border-slate-200 p-2 rounded-xl shadow-sm">
-            <Calendar size={14} className="text-[#4b6f34] shrink-0" />
+            <Calendar size={14} className="text-[#b0551f] shrink-0" />
             <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="text-[10px] font-black uppercase bg-transparent outline-none" />
             <span className="text-slate-300">|</span>
             <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="text-[10px] font-black uppercase bg-transparent outline-none" />
@@ -296,23 +296,23 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
         </div>
       </header>
 
-      <section className="bg-[#0c2a1c] text-white rounded-[32px] p-6 shadow-2xl relative overflow-hidden print:hidden border border-[#16462d]">
+      <section className="bg-[#2d1106] text-white rounded-[32px] p-6 shadow-2xl relative overflow-hidden print:hidden border border-[#6b2e0c]">
          <div className="relative z-10">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-3 mb-5 text-[#9bb779]">
-              <Database size={16} className="text-[#7ea24e]"/> Central de Dados e Exportação (CSV)
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-3 mb-5 text-[#e9c79b]">
+              <Database size={16} className="text-[#e06c32]"/> Central de Dados e Exportação (CSV)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-               <button onClick={exportInventory} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#16462d] hover:border-[#7ea24e]/40 group">
-                  <TableProperties size={18} className="text-[#7ea24e] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Estoque</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Materiais</span></div>
+               <button onClick={exportInventory} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#6b2e0c] hover:border-[#e06c32]/40 group">
+                  <TableProperties size={18} className="text-[#e06c32] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Estoque</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Materiais</span></div>
                </button>
-               <button onClick={exportEmployees} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#16462d] hover:border-[#7ea24e]/40 group">
-                  <Users size={18} className="text-[#7ea24e] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Equipe</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Colaboradores</span></div>
+               <button onClick={exportEmployees} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#6b2e0c] hover:border-[#e06c32]/40 group">
+                  <Users size={18} className="text-[#e06c32] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Equipe</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Colaboradores</span></div>
                </button>
-               <button onClick={exportFinance} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#16462d] hover:border-[#7ea24e]/40 group">
-                  <DollarSign size={18} className="text-[#7ea24e] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Financeiro</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Fluxo Caixa</span></div>
+               <button onClick={exportFinance} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#6b2e0c] hover:border-[#e06c32]/40 group">
+                  <DollarSign size={18} className="text-[#e06c32] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Financeiro</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Fluxo Caixa</span></div>
                </button>
-               <button onClick={exportProduction} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#16462d] hover:border-[#7ea24e]/40 group">
-                  <MapPin size={18} className="text-[#7ea24e] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Produção</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Metragens Campo</span></div>
+               <button onClick={exportProduction} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-[#6b2e0c] hover:border-[#e06c32]/40 group">
+                  <MapPin size={18} className="text-[#e06c32] shrink-0"/><div className="text-left min-w-0"><span className="text-[10px] font-black uppercase block truncate">Produção</span><span className="text-[8px] font-bold opacity-40 uppercase truncate">Metragens Campo</span></div>
                </button>
             </div>
          </div>
@@ -558,8 +558,8 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
               {/* Header Empresa */}
               <div className="border-b-4 border-slate-900 pb-6 mb-6 flex justify-between items-start avoid-break">
                 <div className="space-y-1">
-                  <h1 className="text-2xl font-black uppercase tracking-tighter text-[#092318]">{state.company?.name || "FORTTIVA SERVIÇOS"}</h1>
-                  <p className="text-[9px] font-bold text-[#52793b] italic">Força e eficiência em campo.</p>
+                  <h1 className="text-2xl font-black uppercase tracking-tighter text-[#2d1106]">{state.company?.name || "FORTTIVA SERVIÇOS"}</h1>
+                  <p className="text-[9px] font-bold text-[#b0551f] italic">Força e eficiência em campo.</p>
                   <p className="text-[8px] font-bold text-slate-500 uppercase leading-relaxed max-w-xs">{state.company?.address}</p>
                 </div>
                 <div className="text-right uppercase">
@@ -688,7 +688,7 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                   </div>
                   <div className="space-y-2">
                     <div className="border-t-2 border-slate-900 pt-3 text-[10px] font-black uppercase">Administração Operacional</div>
-                    <p className="text-[6px] font-bold text-[#52793b]">Forttiva • Força e eficiência em campo</p>
+                    <p className="text-[6px] font-bold text-[#b0551f]">Forttiva • Força e eficiência em campo</p>
                   </div>
                 </div>
 

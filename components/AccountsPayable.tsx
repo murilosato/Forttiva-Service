@@ -526,12 +526,12 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
       {/* Header and Controls */}
       <div className="bg-white border border-slate-200/80 rounded-[32px] p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-[#eaf0e3] border border-[#7ea24e]/30 flex items-center justify-center text-[#16462d] shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#f4eddf] border border-[#e06c32]/30 flex items-center justify-center text-[#6b2e0c] shrink-0">
             <Receipt size={24} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl font-black text-[#0c2a1c] uppercase tracking-tight truncate">Contas a Pagar</h1>
-            <p className="text-xs font-semibold text-[#4b6f34] uppercase tracking-wider truncate">
+            <h1 className="text-xl font-black text-[#2d1106] uppercase tracking-tight truncate">Contas a Pagar</h1>
+            <p className="text-xs font-semibold text-[#b0551f] uppercase tracking-wider truncate">
               Controle de Títulos, Vencimentos e Despesas Forttiva
             </p>
           </div>
@@ -539,13 +539,13 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
 
         <div className="flex flex-wrap items-center gap-3">
           {/* View switcher toggle */}
-          <div className="bg-[#e8e7e1] p-1 rounded-2xl flex items-center border border-slate-200">
+          <div className="bg-[#eadfce] p-1 rounded-2xl flex items-center border border-slate-200">
             <button
               onClick={() => setViewMode('calendar')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all truncate ${
                 viewMode === 'calendar'
-                  ? 'bg-white text-[#0c2a1c] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0c2a1c]'
+                  ? 'bg-white text-[#2d1106] shadow-sm'
+                  : 'text-slate-600 hover:text-[#2d1106]'
               }`}
             >
               <CalendarIcon size={16} className="shrink-0" />
@@ -555,8 +555,8 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
               onClick={() => setViewMode('list')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all truncate ${
                 viewMode === 'list'
-                  ? 'bg-white text-[#0c2a1c] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0c2a1c]'
+                  ? 'bg-white text-[#2d1106] shadow-sm'
+                  : 'text-slate-600 hover:text-[#2d1106]'
               }`}
             >
               <List size={16} className="shrink-0" />
@@ -567,7 +567,7 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
           {/* New bill button */}
           <button
             onClick={() => handleOpenCreate()}
-            className="flex items-center gap-2 bg-[#0c2a1c] hover:bg-[#16462d] text-white px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 shrink-0"
+            className="flex items-center gap-2 bg-[#2d1106] hover:bg-[#6b2e0c] text-white px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 shrink-0"
           >
             <Plus size={16} />
             Lançar Título
@@ -652,7 +652,7 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
           <p className="text-[10px] font-black text-amber-600 uppercase tracking-wider flex items-center gap-1.5 truncate">
             <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span> <span className="truncate">Pendentes</span>
           </p>
-          <h2 className="text-xl font-black text-[#0c2a1c] mt-2 truncate">{formatBRL(pendingTotalValue)}</h2>
+          <h2 className="text-xl font-black text-[#2d1106] mt-2 truncate">{formatBRL(pendingTotalValue)}</h2>
           <p className="text-[11px] font-bold text-slate-500 mt-1 truncate">{pendingBills.length} títulos no prazo</p>
         </div>
 
@@ -665,10 +665,10 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
         </div>
 
         <div className="bg-white border border-slate-200/80 p-5 rounded-[28px] shadow-sm min-w-0">
-          <p className="text-[10px] font-black text-[#16462d] uppercase tracking-wider flex items-center gap-1.5 truncate">
-            <span className="w-2 h-2 rounded-full bg-[#7ea24e] shrink-0"></span> <span className="truncate">Pagos</span>
+          <p className="text-[10px] font-black text-[#6b2e0c] uppercase tracking-wider flex items-center gap-1.5 truncate">
+            <span className="w-2 h-2 rounded-full bg-[#e06c32] shrink-0"></span> <span className="truncate">Pagos</span>
           </p>
-          <h2 className="text-xl font-black text-[#16462d] mt-2 truncate">{formatBRL(paidTotalValue)}</h2>
+          <h2 className="text-xl font-black text-[#6b2e0c] mt-2 truncate">{formatBRL(paidTotalValue)}</h2>
           <p className="text-[11px] font-bold text-slate-500 mt-1 truncate">{paidBills.length} baixados</p>
         </div>
 
@@ -676,7 +676,7 @@ const AccountsPayable: React.FC<AccountsPayableProps> = ({ state, setState, noti
           <p className="text-[10px] font-black text-slate-600 uppercase tracking-wider flex items-center gap-1.5 truncate">
             <Receipt size={12} className="shrink-0" /> <span className="truncate">Total Cadastrado</span>
           </p>
-          <h2 className="text-xl font-black text-[#0c2a1c] mt-2 truncate">
+          <h2 className="text-xl font-black text-[#2d1106] mt-2 truncate">
             {formatBRL(allBillsWithStatus.reduce((acc, b) => acc + b.value, 0))}
           </h2>
           <p className="text-[11px] font-bold text-slate-500 mt-1 truncate">{allBillsWithStatus.length} lançamentos no total</p>

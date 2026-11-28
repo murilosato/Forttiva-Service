@@ -6,7 +6,7 @@
     <title>Forttiva - Gestão e Operações</title>
 
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#092318" />
+    <meta name="theme-color" content="#2d1106" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,8 +14,8 @@
     <link rel="manifest" href="/manifest.json" />
 
     <!-- Ícones -->
-    <link rel="icon" type="image/png" href="/assets/aistudio/image_b058c63c.png" />
-    <link rel="apple-touch-icon" href="/assets/aistudio/image_b058c63c.png" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/forttiva-icon-dark.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/forttiva-icon-dark.png" />
 
     <!-- Fonte -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,7 +26,7 @@
       html, body {
         margin: 0;
         padding: 0;
-        background-color: #092318;
+        background-color: #2d1106;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
       }
       .initial-loader {
@@ -36,8 +36,8 @@
         justify-content: center;
         height: 100vh;
         height: 100dvh;
-        background-color: #092318;
-        color: #fff;
+        background-color: #2d1106;
+        color: #f4eddf;
         text-align: center;
         position: relative;
         overflow: hidden;
@@ -45,7 +45,7 @@
       .loader-overlay {
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at center, rgba(82, 121, 59, 0.25) 0%, #092318 80%);
+        background: radial-gradient(circle at center, rgba(176, 85, 31, 0.25) 0%, #2d1106 80%);
         z-index: 0;
         pointer-events: none;
       }
@@ -54,8 +54,8 @@
         z-index: 2;
         width: 38px;
         height: 38px;
-        border: 3px solid rgba(255, 255, 255, 0.1);
-        border-top-color: #76994e;
+        border: 3px solid rgba(233, 199, 155, 0.16);
+        border-top-color: #e06c32;
         border-radius: 50%;
         animation: spin 0.9s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
         margin-bottom: 2rem;
@@ -79,7 +79,7 @@
       }
       .loader-subtitle {
         font-size: 0.75rem;
-        color: #a2b882;
+        color: #e9c79b;
         margin: 0.35rem 0 0.5rem;
         font-weight: 800;
         text-transform: uppercase;
@@ -96,12 +96,12 @@
         display: inline-block;
         width: 14px;
         height: 1.5px;
-        background-color: #52793b;
+        background-color: #e06c32;
         border-radius: 999px;
       }
       .loader-tagline span:last-child {
         font-size: 0.65rem;
-        color: rgba(255, 255, 255, 0.7);
+        color: rgba(244, 237, 223, 0.8);
         font-style: italic;
       }
       @keyframes spin { to { transform: rotate(360deg); } }
@@ -116,8 +116,8 @@
         <div class="loader-overlay"></div>
         <div class="loader-spinner"></div>
         <div class="loader-content">
-          <div style="background-color: #ffffff; border-radius: 20px; padding: 12px 20px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); margin-bottom: 1.25rem;">
-            <img src="/assets/aistudio/image_d343a7bb.png" alt="Forttiva" style="height: 40px; width: auto; object-fit: contain;" />
+          <div style="background-color: #2d1106; border: 1px solid rgba(233, 199, 155, 0.25); border-radius: 20px; padding: 10px 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45); margin-bottom: 1.25rem;">
+            <img src="/assets/aistudio/forttiva-logo-dark-bg.png" alt="Forttiva" style="height: 44px; width: auto; object-fit: contain;" />
           </div>
           <div class="loader-tagline">
             <span></span>

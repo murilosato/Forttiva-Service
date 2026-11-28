@@ -113,10 +113,10 @@ const Management: React.FC<ManagementProps> = ({ state, notify }) => {
     <div className="space-y-6">
       <header className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-black uppercase text-[#0c2a1c] tracking-tight">Gestão de Acessos</h2>
-          <p className="text-[10px] text-[#4b6f34] font-bold uppercase tracking-widest mt-1">Permissões e Terminais Forttiva</p>
+          <h2 className="text-xl font-black uppercase text-[#2d1106] tracking-tight">Gestão de Acessos</h2>
+          <p className="text-[10px] text-[#b0551f] font-bold uppercase tracking-widest mt-1">Permissões e Terminais Forttiva</p>
         </div>
-        <button onClick={() => { setEditingId(null); setShowForm(true); }} className="bg-[#0c2a1c] text-white px-6 py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center gap-2 shadow-xl hover:bg-[#16462d] transition-all active:scale-95">
+        <button onClick={() => { setEditingId(null); setShowForm(true); }} className="bg-[#2d1106] text-white px-6 py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-wider flex items-center gap-2 shadow-xl hover:bg-[#6b2e0c] transition-all active:scale-95">
            <UserPlus size={16} /> NOVO ACESSO
         </button>
       </header>
@@ -124,10 +124,10 @@ const Management: React.FC<ManagementProps> = ({ state, notify }) => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {isMaster && (
           <div className="bg-white border border-slate-200/80 rounded-[32px] overflow-hidden shadow-sm flex flex-col h-[calc(100vh-250px)]">
-            <div className="p-5 bg-slate-50 border-b text-[10px] font-black uppercase text-[#4b6f34] tracking-wider">Unidades</div>
+            <div className="p-5 bg-slate-50 border-b text-[10px] font-black uppercase text-[#b0551f] tracking-wider">Unidades</div>
             <div className="flex-1 overflow-auto p-3 space-y-1 scrollbar-hide">
                {companies.map(c => (
-                 <button key={c.id} onClick={() => setSelectedCompanyId(c.id)} className={`w-full text-left p-4 rounded-2xl transition-all ${selectedCompanyId === c.id ? 'bg-[#0c2a1c] text-white shadow-xl' : 'hover:bg-slate-50 text-slate-600'}`}>
+                 <button key={c.id} onClick={() => setSelectedCompanyId(c.id)} className={`w-full text-left p-4 rounded-2xl transition-all ${selectedCompanyId === c.id ? 'bg-[#2d1106] text-white shadow-xl' : 'hover:bg-slate-50 text-slate-600'}`}>
                     <p className="text-[10px] font-black uppercase truncate">{c.name}</p>
                  </button>
                ))}
@@ -137,8 +137,8 @@ const Management: React.FC<ManagementProps> = ({ state, notify }) => {
 
         <div className={`bg-white border border-slate-200/80 rounded-[32px] overflow-hidden shadow-sm flex flex-col ${isMaster ? 'lg:col-span-3' : 'lg:col-span-4'}`}>
           <div className="p-6 border-b flex items-center justify-between bg-slate-50/40">
-             <div className="flex items-center gap-3 text-[10px] font-black uppercase text-[#4b6f34]">
-                <ShieldCheck size={18} className="text-[#7ea24e]"/> Matriz de Usuários
+             <div className="flex items-center gap-3 text-[10px] font-black uppercase text-[#b0551f]">
+                <ShieldCheck size={18} className="text-[#e06c32]"/> Matriz de Usuários
              </div>
           </div>
           <div className="flex-1 overflow-auto">
@@ -151,12 +151,12 @@ const Management: React.FC<ManagementProps> = ({ state, notify }) => {
                   <tr key={p.id} className="hover:bg-slate-50/50">
                     <td className="px-8 py-5 truncate max-w-[200px]">{p.full_name}</td>
                     <td className="px-8 py-5 whitespace-nowrap">
-                       <span className={`px-4 py-1.5 rounded-xl text-[8px] text-white ${p.role === UserRole.MASTER || p.role === 'DIRETORIA_MASTER' || p.role === 'ADMINISTRADOR' ? 'bg-[#0c2a1c]' : p.role === UserRole.ADMIN || p.role === 'GERENTE_UNIDADE' ? 'bg-[#16462d]' : 'bg-[#4b6f34]'}`}>
+                       <span className={`px-4 py-1.5 rounded-xl text-[8px] text-white ${p.role === UserRole.MASTER || p.role === 'DIRETORIA_MASTER' || p.role === 'ADMINISTRADOR' ? 'bg-[#2d1106]' : p.role === UserRole.ADMIN || p.role === 'GERENTE_UNIDADE' ? 'bg-[#6b2e0c]' : 'bg-[#b0551f]'}`}>
                          {roleBadgeLabel(p.role)}
                        </span>
                     </td>
                     <td className="px-8 py-5 text-center whitespace-nowrap">
-                       <button onClick={() => handleEdit(p)} className="text-slate-300 hover:text-[#7ea24e] transition-colors"><Edit2 size={16}/></button>
+                       <button onClick={() => handleEdit(p)} className="text-slate-300 hover:text-[#e06c32] transition-colors"><Edit2 size={16}/></button>
                     </td>
                   </tr>
                 ))}
