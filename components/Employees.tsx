@@ -212,7 +212,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         experience: candidateForm.experience ? candidateForm.experience.trim().toUpperCase() : null,
         observations: candidateForm.observations ? candidateForm.observations.trim().toUpperCase() : null,
         desiredRole: candidateForm.desiredRole ? candidateForm.desiredRole.trim().toUpperCase() : null,
-        status: targetStatus
+        status: targetStatus,
+        ...(!editingCandidateId ? { createdAt: new Date().toISOString() } : {})
       });
 
       const candId = editingCandidateId || (savedCand as any)?.id;
@@ -2366,6 +2367,15 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                                   <MapPin size={13} className="text-slate-400 shrink-0"/> {cand.address}
                                 </span>
                               )}
+
+                              <span className="inline-flex items-center gap-1 text-[#6b2e0c] bg-[#f4eddf] border border-[#e9c79b]/70 px-2.5 py-0.5 rounded-md text-[10px] font-black">
+                                <Calendar size={12} className="text-[#b0551f] shrink-0"/>
+                                <span>
+                                  Criado em: {cand.createdAt && !isNaN(new Date(cand.createdAt).getTime())
+                                    ? new Date(cand.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                                    : '--/--/----'}
+                                </span>
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -2855,9 +2865,25 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                   <UserRoundSearch size={20} className="text-[#6b2e0c]"/>
                   {editingCandidateId ? 'Editar Cadastro do Candidato' : 'Novo Candidato • Banco de Talentos'}
                 </h3>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">
-                  Banco de Dados para Consultas e Futuras Contratações Forttiva
-                </p>
+                <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                    Banco de Dados para Consultas e Futuras Contratações Forttiva
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-[#6b2e0c] bg-[#f4eddf] border border-[#e9c79b]/70 px-2 py-0.5 rounded-md text-[9px] font-black uppercase">
+                    <Calendar size={11} className="text-[#b0551f]" />
+                    <span>
+                      Cadastro: {(() => {
+                        const existingCreatedAt = editingCandidateId
+                          ? (state.candidates || []).find(c => c.id === editingCandidateId)?.createdAt
+                          : null;
+                        const d = existingCreatedAt ? new Date(existingCreatedAt) : new Date();
+                        return !isNaN(d.getTime())
+                          ? d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                          : '--/--/----';
+                      })()}
+                    </span>
+                  </span>
+                </div>
               </div>
               <button 
                 type="button" 
