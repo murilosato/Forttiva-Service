@@ -28,6 +28,7 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
   const [editingObservation, setEditingObservation] = useState('');
 
   const [showFinanceModal, setShowFinanceModal] = useState(false);
+  const [financeExitMode, setFinanceExitMode] = useState<'all' | 'bonus_only'>('all');
   const [financeTitle, setFinanceTitle] = useState('');
   const [financeCategory, setFinanceCategory] = useState('');
 
@@ -195,17 +196,40 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
     return data.sort((a, b) => a.date.localeCompare(b.date));
   }, [state.areas, startDate, endDate]);
 
-  // Cálculos de Totais - Ajustado para incluir Bônus
-  const { totalBaseValue, totalDiscounts, totalBonuses, totalToPay } = useMemo(() => {
-    const pendingRecords = attendanceHistory.filter(r => r.paymentStatus !== 'pago');
-    const base = pendingRecords.reduce((acc, r) => acc + r.value, 0);
-    const discounts = pendingRecords.reduce((acc, r) => acc + (r.discountValue || 0), 0);
-    const bonuses = pendingRecords.reduce((acc, r) => acc + (r.bonusValue || 0), 0);
+  const isDailyPaid = (r: AttendanceRecord) => r.paymentStatus === 'pago' || r.paymentStatus === 'diaria_paga';
+  const isBonusPaid = (r: AttendanceRecord) => r.paymentStatus === 'pago' || r.paymentStatus === 'bonus_pago';
+
+  // Cálculos de Totais - Ajustado para incluir Bônus e pagamento separado de Bônus
+  const { totalBaseValue, totalDiscounts, totalBonuses, totalBonusPaid, totalDailyPending, totalToPay } = useMemo(() => {
+    let base = 0;
+    let discounts = 0;
+    let bonuses = 0;
+    let bonusPaid = 0;
+
+    attendanceHistory.forEach(r => {
+      const dailyDone = isDailyPaid(r);
+      const bonusDone = isBonusPaid(r);
+
+      if (!dailyDone) {
+        base += r.value;
+        discounts += (r.discountValue || 0);
+      }
+      if (!bonusDone) {
+        bonuses += (r.bonusValue || 0);
+      } else {
+        bonusPaid += (r.bonusValue || 0);
+      }
+    });
+
+    const dailyPending = Math.max(0, base - discounts);
+
     return {
       totalBaseValue: base,
       totalDiscounts: discounts,
       totalBonuses: bonuses,
-      totalToPay: base + bonuses - discounts
+      totalBonusPaid: bonusPaid,
+      totalDailyPending: dailyPending,
+      totalToPay: Math.max(0, base + bonuses - discounts)
     };
   }, [attendanceHistory]);
 
@@ -214,11 +238,20 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
     setTimeout(() => {
       window.print();
       if (selectedEmployee?.paymentModality !== 'CLT' && totalToPay > 0) {
+        setFinanceExitMode('all');
         setFinanceTitle(`ACERTO: ${selectedEmployee?.name} - ${formatDate(startDate)} a ${formatDate(endDate)}`);
         setFinanceCategory('Salários');
         setShowFinanceModal(true);
       }
     }, 1000);
+  };
+
+  const handleOpenBonusOnlyPaymentModal = () => {
+    if (!selectedEmployee || totalBonuses <= 0) return;
+    setFinanceExitMode('bonus_only');
+    setFinanceTitle(`BÔNUS: ${selectedEmployee.name} - ${formatDate(startDate)} a ${formatDate(endDate)}`);
+    setFinanceCategory('Salários');
+    setShowFinanceModal(true);
   };
 
   const handleSaveValue = async (record: AttendanceRecord) => {
@@ -246,32 +279,89 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
       const newStatus = record.paymentStatus === 'pago' ? 'pendente' : 'pago';
       await dbSave('attendance_records', { ...record, paymentStatus: newStatus });
       await refreshData();
-      notify(`Status alterado para ${newStatus.toUpperCase()}`);
+      notify(`Status alterado para ${newStatus === 'pago' ? 'PAGO' : 'PENDENTE'}`);
     } catch (e) { notify("Erro ao alterar status", "error"); } finally { setIsLoading(false); }
+  };
+
+  const toggleBonusOnlyPayment = async (record: AttendanceRecord) => {
+    if ((record.bonusValue || 0) <= 0) return;
+    setIsLoading(true);
+    try {
+      let newStatus = 'bonus_pago';
+      if (record.paymentStatus === 'bonus_pago') {
+        newStatus = 'pendente';
+      } else if (record.paymentStatus === 'diaria_paga') {
+        newStatus = 'pago';
+      } else if (record.paymentStatus === 'pago') {
+        newStatus = 'diaria_paga';
+      }
+      await dbSave('attendance_records', { ...record, paymentStatus: newStatus });
+      await refreshData();
+      notify(
+        newStatus === 'bonus_pago'
+          ? 'Bônus pago! Diária mantida em aberto.'
+          : newStatus === 'pago'
+          ? 'Bônus pago (diária já quitada -> registro PAGO)!'
+          : 'Pagamento do bônus estornado para pendente.'
+      );
+    } catch (e) { notify("Erro ao registrar pagamento do bônus", "error"); } finally { setIsLoading(false); }
+  };
+
+  const handleMarkBonusOnlyWithoutCashFlow = async () => {
+    if (!selectedEmployee) return;
+    setIsLoading(true);
+    try {
+      const updates = attendanceHistory
+        .filter(r => !isBonusPaid(r) && (r.bonusValue || 0) > 0)
+        .map(record => dbSave('attendance_records', {
+          ...record,
+          paymentStatus: record.paymentStatus === 'diaria_paga' ? 'pago' : 'bonus_pago'
+        }));
+      await Promise.all(updates);
+      await refreshData();
+      setShowFinanceModal(false);
+      notify("Bônus marcados como pagos! Diárias mantidas em aberto.");
+    } catch (e) {
+      notify("Erro ao atualizar bônus", "error");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCreateFinanceExit = async () => {
     if (!selectedEmployee) return;
     setIsLoading(true);
     try {
+      const exitValue = financeExitMode === 'bonus_only' ? totalBonuses : totalToPay;
       await dbSave('cash_flow', {
         companyId: state.currentUser?.companyId,
         type: 'out',
-        value: totalToPay,
+        value: exitValue,
         date: new Date().toISOString().split('T')[0],
-        reference: financeTitle || `ACERTO: ${selectedEmployee.name}`,
+        reference: financeTitle || (financeExitMode === 'bonus_only' ? `BÔNUS: ${selectedEmployee.name}` : `ACERTO: ${selectedEmployee.name}`),
         category: financeCategory || 'Salários'
       });
       
-      // Marca como pago apenas os que estavam pendentes
-      const updates = attendanceHistory
-        .filter(r => r.paymentStatus !== 'pago')
-        .map(record => dbSave('attendance_records', { ...record, paymentStatus: 'pago' }));
+      if (financeExitMode === 'bonus_only') {
+        const updates = attendanceHistory
+          .filter(r => !isBonusPaid(r) && (r.bonusValue || 0) > 0)
+          .map(record => dbSave('attendance_records', {
+            ...record,
+            paymentStatus: record.paymentStatus === 'diaria_paga' ? 'pago' : 'bonus_pago'
+          }));
+        await Promise.all(updates);
+        notify("Pagamento apenas de bônus registrado! Diárias seguem em aberto.");
+      } else {
+        // Marca como pago apenas os que estavam pendentes
+        const updates = attendanceHistory
+          .filter(r => r.paymentStatus !== 'pago')
+          .map(record => dbSave('attendance_records', { ...record, paymentStatus: 'pago' }));
+        await Promise.all(updates);
+        notify("Saída financeira registrada!");
+      }
       
-      await Promise.all(updates);
       await refreshData();
       setShowFinanceModal(false);
-      notify("Saída financeira registrada!");
     } catch (e: any) { notify("Falha ao registrar acerto.", "error"); } finally { setIsLoading(false); }
   };
 
@@ -371,11 +461,20 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                               {selectedEmployee.paymentModality === 'CLT' && (<div className="text-[10px] text-[#e9c79b] font-black uppercase sm:col-span-2 flex items-center gap-2"><Clock size={12} className="text-[#e06c32] shrink-0"/> JORNADA: {selectedEmployee.workload} ({selectedEmployee.startTime} às {selectedEmployee.endTime})</div>)}
                            </div>
                         </div>
-                        <div className="md:w-64 bg-[#220c04]/80 p-6 rounded-[32px] border border-[#e9c79b]/15 flex flex-col justify-center text-center">
+                        <div className="md:w-72 bg-[#220c04]/80 p-6 rounded-[32px] border border-[#e9c79b]/15 flex flex-col justify-center text-center">
                            {selectedEmployee.paymentModality !== 'CLT' ? (
                              <>
                                 <p className="text-[9px] font-black text-[#e9c79b]/80 uppercase tracking-[0.2em] mb-1">Total Líquido Pendente</p>
                                 <h2 className="text-3xl font-black text-[#e9c79b] tracking-tighter">{formatMoney(totalToPay)}</h2>
+                                {(totalBonuses > 0 || totalBonusPaid > 0) && (
+                                  <div className="mt-2 pt-2 border-t border-white/10 space-y-0.5 text-[9px] font-bold uppercase">
+                                    <p className="text-[#f4eddf]/80">Diárias em aberto: <span className="text-white font-black">{formatMoney(totalDailyPending)}</span></p>
+                                    <p className="text-amber-300">Bônus pendente: <span className="font-black">{formatMoney(totalBonuses)}</span></p>
+                                    {totalBonusPaid > 0 && (
+                                      <p className="text-emerald-400">Bônus já pago: <span className="font-black">{formatMoney(totalBonusPaid)}</span></p>
+                                    )}
+                                  </div>
+                                )}
                              </>
                            ) : (
                              <>
@@ -384,6 +483,16 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                              </>
                            )}
                            <button onClick={handlePrint} className="mt-4 w-full bg-[#f4eddf] text-[#2d1106] py-3.5 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-2 hover:bg-[#e06c32] hover:text-white transition-all shadow-xl active:scale-95"><Printer size={16} /> GERAR PDF / IMPRIMIR</button>
+                           {selectedEmployee.paymentModality !== 'CLT' && totalBonuses > 0 && (
+                             <button
+                               type="button"
+                               onClick={handleOpenBonusOnlyPaymentModal}
+                               className="mt-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-3 rounded-2xl font-black uppercase text-[9px] tracking-wider flex items-center justify-center gap-1.5 shadow-lg transition-all active:scale-95"
+                               title="Pagar apenas os bônus em aberto e deixar as diárias pendentes"
+                             >
+                               <Gift size={14} /> PAGAR SÓ BÔNUS ({formatMoney(totalBonuses)})
+                             </button>
+                           )}
                         </div>
                      </div>
                   </div>
@@ -438,7 +547,14 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                                           {isEditing ? (
                                             <input className="w-20 bg-white border border-[#e9c79b] p-2 rounded-lg text-[10px] font-black text-right focus:border-[#2d1106] outline-none" value={editingBonus} onChange={e => setEditingBonus(e.target.value)} />
                                           ) : (
-                                            `+ ${formatMoney(h.bonusValue || 0)}`
+                                            <div className="flex flex-col items-end">
+                                              <span>+ {formatMoney(h.bonusValue || 0)}</span>
+                                              {(h.bonusValue || 0) > 0 && isBonusPaid(h) && (
+                                                <span className="text-[7px] font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded uppercase mt-0.5">
+                                                  Bônus Pago
+                                                </span>
+                                              )}
+                                            </div>
                                           )}
                                         </td>
                                         <td className="px-8 py-3 text-right text-rose-500">
@@ -451,7 +567,48 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                                       </>
                                     )}
                                     <td className="px-8 py-3 text-left">{isEditing ? (<input className="w-full min-w-[150px] bg-white border border-[#e9c79b] p-2 rounded-lg text-[10px] font-black uppercase focus:border-[#2d1106] outline-none" placeholder="OBS..." value={editingObservation} onChange={e => setEditingObservation(e.target.value)} />) : (<span className="text-[9px] text-[#6b2e0c]/60 italic lowercase">{h.discountObservation || '--'}</span>)}</td>
-                                    {selectedEmployee.paymentModality !== 'CLT' && (<td className="px-8 py-3 text-center"><button onClick={() => togglePaymentStatus(h)} className={`px-3 py-1.5 rounded-xl text-[8px] font-black transition-all ${h.paymentStatus === 'pago' ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-600'}`}>{h.paymentStatus === 'pago' ? 'PAGO' : 'PENDENTE'}</button></td>)}
+                                    {selectedEmployee.paymentModality !== 'CLT' && (
+                                      <td className="px-8 py-3 text-center">
+                                        <div className="flex flex-col items-center gap-1">
+                                          <button
+                                            onClick={() => togglePaymentStatus(h)}
+                                            className={`px-3 py-1.5 rounded-xl text-[8px] font-black transition-all whitespace-nowrap ${
+                                              h.paymentStatus === 'pago'
+                                                ? 'bg-emerald-600 text-white'
+                                                : h.paymentStatus === 'bonus_pago'
+                                                ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                                : h.paymentStatus === 'diaria_paga'
+                                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                                : 'bg-amber-100 text-amber-600'
+                                            }`}
+                                            title={h.paymentStatus === 'bonus_pago' ? 'Diária em aberto — clique para quitar tudo' : 'Alternar pagamento total'}
+                                          >
+                                            {h.paymentStatus === 'pago'
+                                              ? 'PAGO'
+                                              : h.paymentStatus === 'bonus_pago'
+                                              ? 'DIÁRIA EM ABERTO'
+                                              : h.paymentStatus === 'diaria_paga'
+                                              ? 'DIÁRIA PAGA'
+                                              : 'PENDENTE'}
+                                          </button>
+                                          {(h.bonusValue || 0) > 0 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => toggleBonusOnlyPayment(h)}
+                                              className={`px-2.5 py-1 rounded-lg text-[7px] font-black uppercase transition-all whitespace-nowrap flex items-center gap-1 ${
+                                                isBonusPaid(h)
+                                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                                                  : 'bg-[#f4eddf] text-[#6b2e0c] border border-[#e9c79b] hover:bg-[#e06c32] hover:text-white'
+                                              }`}
+                                              title={isBonusPaid(h) ? 'Bônus pago (clique para estornar)' : 'Pagar apenas o bônus e deixar a diária em aberto'}
+                                            >
+                                              <Gift size={9} />
+                                              {isBonusPaid(h) ? 'BÔNUS PAGO' : 'PAGAR SÓ BÔNUS'}
+                                            </button>
+                                          )}
+                                        </div>
+                                      </td>
+                                    )}
                                     <td className="px-8 py-3 text-right">{isEditing ? (<button onClick={() => handleSaveValue(h)} className="p-1.5 text-emerald-600 bg-emerald-50 rounded-lg"><Save size={14}/></button>) : (<button onClick={() => { setEditingRecordId(h.id); setEditingValue(String(h.value)); setEditingDiscount(String(h.discountValue || 0)); setEditingBonus(String(h.bonusValue || 0)); setEditingObservation(h.discountObservation || ''); }} className="p-1.5 text-[#b0551f]/50 hover:text-[#e06c32] transition-colors"><Edit2 size={12}/></button>)}</td>
                                  </tr>
                                );
@@ -629,9 +786,17 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                     const virtualStatus = getVirtualStatus(h);
                     const shorthand = getStatusShorthand(virtualStatus, selectedEmployee, h);
                     const isPaid = h.paymentStatus === 'pago';
+                    const bonusPaidRow = isBonusPaid(h);
+                    const dailyPaidRow = isDailyPaid(h);
+                    const pendingRowNet = Math.max(
+                      0,
+                      (!dailyPaidRow ? h.value - (h.discountValue || 0) : 0) + (!bonusPaidRow ? (h.bonusValue || 0) : 0)
+                    );
                     return (
                       <tr key={h.id} className={isPaid ? 'opacity-50 grayscale' : ''}>
-                        <td className="p-2 border-[#e9c79b]/60 bg-[#f4eddf]/30">{formatDate(h.date)} {isPaid && '(PAGO)'}</td>
+                        <td className="p-2 border-[#e9c79b]/60 bg-[#f4eddf]/30">
+                          {formatDate(h.date)} {isPaid && '(PAGO)'} {!isPaid && h.paymentStatus === 'bonus_pago' && '(BÔNUS PAGO)'} {!isPaid && h.paymentStatus === 'diaria_paga' && '(DIÁRIA PAGA)'}
+                        </td>
                         <td className="p-2 text-center font-black">{shorthand}</td>
                         {selectedEmployee.paymentModality === 'CLT' ? (
                           <>
@@ -643,9 +808,11 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
                         ) : (
                           <>
                             <td className="p-2 border-[#e9c79b]/60 text-right">{formatMoney(h.value)}</td>
-                            <td className="p-2 border-[#e9c79b]/60 text-right text-emerald-600">{formatMoney(h.bonusValue || 0)}</td>
+                            <td className="p-2 border-[#e9c79b]/60 text-right text-emerald-600">
+                              {formatMoney(h.bonusValue || 0)}{bonusPaidRow && (h.bonusValue || 0) > 0 && !isPaid ? ' (PAGO)' : ''}
+                            </td>
                             <td className="p-2 border-[#e9c79b]/60 text-right text-rose-600">{formatMoney(h.discountValue || 0)}</td>
-                            <td className="p-2 border-[#e9c79b]/60 text-right font-black">{formatMoney(h.value + (h.bonusValue || 0) - (h.discountValue || 0))}</td>
+                            <td className="p-2 border-[#e9c79b]/60 text-right font-black">{formatMoney(isPaid ? (h.value + (h.bonusValue || 0) - (h.discountValue || 0)) : pendingRowNet)}</td>
                           </>
                         )}
                         <td className="p-2 italic lowercase text-[7px] text-[#6b2e0c]/70 truncate max-w-[150px]">{h.discountObservation || '--'}</td>
@@ -703,13 +870,33 @@ const Analytics: React.FC<AnalyticsProps> = ({ state, setState, notify }) => {
 
       {showFinanceModal && (
         <div className="fixed inset-0 bg-[#220c04]/90 backdrop-blur-md z-[2000] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[40px] w-full max-sm p-10 space-y-6 shadow-2xl animate-in zoom-in-95 border border-[#e9c79b]/40">
-            <h3 className="text-sm font-black uppercase text-[#2d1106] text-center">Gerar Saída Financeira?</h3>
+          <div className="bg-white rounded-[40px] w-full max-w-sm p-10 space-y-5 shadow-2xl animate-in zoom-in-95 border border-[#e9c79b]/40">
+            <h3 className="text-sm font-black uppercase text-[#2d1106] text-center">
+              {financeExitMode === 'bonus_only' ? 'Pagar Apenas o Bônus?' : 'Gerar Saída Financeira?'}
+            </h3>
             <div className="p-4 bg-[#f4eddf] rounded-2xl border border-[#e9c79b] text-center">
-              <p className="text-xl font-black text-[#6b2e0c]">{formatMoney(totalToPay)}</p>
-              <p className="text-[8px] font-black text-[#b0551f] uppercase mt-1">Valor Total Líquido Pendente</p>
+              <p className="text-xl font-black text-[#6b2e0c]">
+                {formatMoney(financeExitMode === 'bonus_only' ? totalBonuses : totalToPay)}
+              </p>
+              <p className="text-[8px] font-black text-[#b0551f] uppercase mt-1">
+                {financeExitMode === 'bonus_only'
+                  ? 'Apenas Bônus Pendente (Diárias ficam em aberto)'
+                  : 'Valor Total Líquido Pendente'}
+              </p>
             </div>
-            <button onClick={handleCreateFinanceExit} className="w-full bg-[#2d1106] text-white py-4 rounded-2xl font-black text-[10px] uppercase shadow-xl hover:bg-[#6b2e0c] transition-all">CONFIRMAR E QUITAR</button>
+            <button onClick={handleCreateFinanceExit} disabled={isLoading} className="w-full bg-[#2d1106] text-white py-4 rounded-2xl font-black text-[10px] uppercase shadow-xl hover:bg-[#6b2e0c] transition-all">
+              {financeExitMode === 'bonus_only' ? 'PAGAR BÔNUS E LANÇAR NO CAIXA' : 'CONFIRMAR E QUITAR'}
+            </button>
+            {financeExitMode === 'bonus_only' && (
+              <button
+                type="button"
+                onClick={handleMarkBonusOnlyWithoutCashFlow}
+                disabled={isLoading}
+                className="w-full bg-emerald-50 border border-emerald-200 text-emerald-800 py-3.5 rounded-2xl font-black text-[9px] uppercase hover:bg-emerald-100 transition-all"
+              >
+                MARCAR SÓ BÔNUS PAGO (SEM CAIXA)
+              </button>
+            )}
             <button onClick={() => setShowFinanceModal(false)} className="w-full bg-[#f4eddf] text-[#6b2e0c] py-4 rounded-2xl font-black text-[10px] uppercase hover:bg-[#eadfce] transition-all">CANCELAR</button>
           </div>
         </div>

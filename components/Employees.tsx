@@ -6,7 +6,7 @@ import {
   Fingerprint, Smartphone, MapPin, CreditCard, Power, UserX, AlertCircle, Clock, 
   Briefcase, HeartPulse, ShieldAlert, Palmtree, Mail, DollarSign, Calendar, Users2, 
   CheckCircle2, Wallet, BarChart3, Send, Printer, Search, Filter, Phone, Sparkles, 
-  Award, FileText, Check, UserCheck, Cake, UserRoundSearch, Eye, Archive
+  Award, FileText, Check, UserCheck, Cake, UserRoundSearch, Eye, Archive, Gift
 } from 'lucide-react';
 import { dbSave, dbDelete, fetchCompleteCompanyData } from '../lib/supabase';
 import ConfirmationModal from './ConfirmationModal';
@@ -762,8 +762,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     }
   };
 
-  const handleDeleteFinanceEntry = async (id: string, source: 'manual' | 'attendance') => {
-    if (source === 'attendance') {
+  const handleDeleteFinanceEntry = async (id: string, source: 'manual' | 'attendance' | 'attendance_bonus') => {
+    if (source === 'attendance' || source === 'attendance_bonus') {
       notify("Registros de presença devem ser alterados no calendário", "error");
       return;
     }
@@ -800,12 +800,18 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
           financeId: cashFlowEntry[0].id
         });
       } else {
-        // Se for attendance, marcamos como pago
-        const record = state.attendanceRecords.find(r => r.id === entry.id);
+        const targetRecordId = entry.recordId || entry.id;
+        const record = state.attendanceRecords.find(r => r.id === targetRecordId);
         if (record) {
+          let newStatus = 'pago';
+          if (entry.source === 'attendance_bonus') {
+            newStatus = record.paymentStatus === 'diaria_paga' ? 'pago' : 'bonus_pago';
+          } else {
+            newStatus = (record.paymentStatus === 'bonus_pago' || (record.bonusValue || 0) <= 0) ? 'pago' : 'diaria_paga';
+          }
           await dbSave('attendance_records', {
             ...record,
-            paymentStatus: 'pago'
+            paymentStatus: newStatus
           });
         }
       }
@@ -841,23 +847,38 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         category: 'Salários'
       });
 
-      const updates = pendingEntries.map(entry => {
-        if (entry.source === 'manual') {
-          return dbSave('employee_transactions', {
-            id: entry.id,
-            sentToFinance: true,
-            financeId: cashFlowEntry[0].id
-          });
-        } else {
-          const record = state.attendanceRecords.find(r => r.id === entry.id);
-          return dbSave('attendance_records', {
-            ...record,
-            paymentStatus: 'pago'
-          });
-        }
+      const manualUpdates = pendingEntries
+        .filter(e => e.source === 'manual')
+        .map(entry => dbSave('employee_transactions', {
+          id: entry.id,
+          sentToFinance: true,
+          financeId: cashFlowEntry[0].id
+        }));
+
+      const attendanceMap = new Map<string, { daily: boolean; bonus: boolean }>();
+      pendingEntries
+        .filter(e => e.source === 'attendance' || e.source === 'attendance_bonus')
+        .forEach(entry => {
+          const recId = entry.recordId || entry.id;
+          const cur = attendanceMap.get(recId) || { daily: false, bonus: false };
+          if (entry.source === 'attendance') cur.daily = true;
+          if (entry.source === 'attendance_bonus') cur.bonus = true;
+          attendanceMap.set(recId, cur);
+        });
+
+      const attendanceUpdates = Array.from(attendanceMap.entries()).map(([recId, flags]) => {
+        const record = state.attendanceRecords.find(r => r.id === recId);
+        if (!record) return Promise.resolve();
+        const dailyDone = flags.daily || record.paymentStatus === 'pago' || record.paymentStatus === 'diaria_paga';
+        const bonusDone = flags.bonus || record.paymentStatus === 'pago' || record.paymentStatus === 'bonus_pago' || (record.bonusValue || 0) <= 0;
+        const newStatus = dailyDone && bonusDone ? 'pago' : dailyDone ? 'diaria_paga' : 'bonus_pago';
+        return dbSave('attendance_records', {
+          ...record,
+          paymentStatus: newStatus
+        });
       });
 
-      await Promise.all(updates);
+      await Promise.all([...manualUpdates, ...attendanceUpdates]);
       await refreshData();
       notify("Balanço total enviado ao financeiro!");
     } catch (e) {
@@ -1034,7 +1055,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     }
   };
 
-  // Cálculos de Resumo Financeiro do Mês Visualizado - Fechamento do Mês
+  // Cálculos de Resumo Financeiro do Mês Visualizado - Fechamento do Mês (incluindo Bônus separado)
   const monthSummary = useMemo(() => {
     const yearMonth = `${currentCalendarDate.getFullYear()}-${String(currentCalendarDate.getMonth() + 1).padStart(2, '0')}`;
     const allEmpMap = new Map<string, Employee>();
@@ -1055,6 +1076,12 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     
     let paid = 0;
     let pending = 0;
+    let totalBonus = 0;
+    let bonusPaid = 0;
+    let bonusPending = 0;
+    let totalDiarias = 0;
+    let dailyPaid = 0;
+    let dailyPending = 0;
     let countPresencas = 0;
     let countMeias = 0;
     let countFaltas = 0;
@@ -1074,12 +1101,34 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         else if (record.status === 'partial') countMeias++;
         else if (record.status === 'absent') countFaltas++;
 
-        // Cálculo: (Valor do Dia + Bônus) - Descontos
-        const netValue = Math.max(0, (recordVal + (record.bonusValue || 0)) - (record.discountValue || 0));
-        if (record.paymentStatus === 'pago') {
-          paid += netValue;
+        const bonusVal = Number(record.bonusValue) || 0;
+        const discountVal = Number(record.discountValue) || 0;
+
+        // Separa parcela da diária e parcela do bônus descontando eventuais descontos
+        const dailyPart = Math.max(0, recordVal - discountVal);
+        const remainingDiscount = Math.max(0, discountVal - recordVal);
+        const bonusPart = Math.max(0, bonusVal - remainingDiscount);
+
+        const isDailyDone = record.paymentStatus === 'pago' || record.paymentStatus === 'diaria_paga';
+        const isBonusDone = record.paymentStatus === 'pago' || record.paymentStatus === 'bonus_pago';
+
+        totalDiarias += dailyPart;
+        totalBonus += bonusPart;
+
+        if (isDailyDone) {
+          dailyPaid += dailyPart;
+          paid += dailyPart;
         } else {
-          pending += netValue;
+          dailyPending += dailyPart;
+          pending += dailyPart;
+        }
+
+        if (isBonusDone) {
+          bonusPaid += bonusPart;
+          paid += bonusPart;
+        } else {
+          bonusPending += bonusPart;
+          pending += bonusPart;
         }
       }
     });
@@ -1090,7 +1139,13 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     return { 
       paid, 
       pending, 
-      total, 
+      total,
+      totalBonus,
+      bonusPaid,
+      bonusPending,
+      totalDiarias,
+      dailyPaid,
+      dailyPending,
       countPresencas, 
       countMeias, 
       countFaltas, 
@@ -1098,33 +1153,54 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
     };
   }, [state.attendanceRecords, state.employees, state.candidates, currentCalendarDate]);
 
-  // Helper para calcular métricas de frequência e diárias de um colaborador no mês selecionado
+  // Helper para calcular métricas de frequência, diárias e bônus de um colaborador no mês selecionado
   const getEmployeeMonthStats = (emp: Employee) => {
     const yearMonth = `${currentCalendarDate.getFullYear()}-${String(currentCalendarDate.getMonth() + 1).padStart(2, '0')}`;
     const dailyRate = Number(emp.defaultValue) > 0 ? Number(emp.defaultValue) : 120;
     let pCount = 0;
     let halfCount = 0;
     let fCount = 0;
-    let totalVal = 0;
+    let totalDiariasVal = 0;
+    let totalBonusVal = 0;
+    let bonusPaidVal = 0;
+    let bonusPendingVal = 0;
+    let dailyPendingVal = 0;
 
     state.attendanceRecords.forEach(r => {
       if (r.employeeId === emp.id && r.date.startsWith(yearMonth)) {
         const virtualStatus = getVirtualStatus(r);
+        let recordVal = Number(r.value) || 0;
         if (virtualStatus === 'present') {
           pCount++;
-          const val = Number(r.value) > 0 ? Number(r.value) : dailyRate;
-          totalVal += val;
+          if (recordVal <= 0) recordVal = dailyRate;
         } else if (virtualStatus === 'partial') {
           halfCount++;
-          const val = Number(r.value) > 0 ? Number(r.value) : (dailyRate / 2);
-          totalVal += val;
+          if (recordVal <= 0) recordVal = dailyRate / 2;
         } else if (virtualStatus === 'absent') {
           fCount++;
         }
+
+        const bonusVal = Number(r.bonusValue) || 0;
+        const discountVal = Number(r.discountValue) || 0;
+
+        const dailyPart = Math.max(0, recordVal - discountVal);
+        const remainingDiscount = Math.max(0, discountVal - recordVal);
+        const bonusPart = Math.max(0, bonusVal - remainingDiscount);
+
+        const isDailyDone = r.paymentStatus === 'pago' || r.paymentStatus === 'diaria_paga';
+        const isBonusDone = r.paymentStatus === 'pago' || r.paymentStatus === 'bonus_pago';
+
+        totalDiariasVal += dailyPart;
+        totalBonusVal += bonusPart;
+
+        if (!isDailyDone) dailyPendingVal += dailyPart;
+        if (isBonusDone) bonusPaidVal += bonusPart;
+        else bonusPendingVal += bonusPart;
       }
     });
 
     const totalDaysWorked = pCount + (halfCount * 0.5);
+    const totalVal = totalDiariasVal + totalBonusVal;
 
     return {
       dailyRate,
@@ -1132,6 +1208,11 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
       halfCount,
       fCount,
       totalDaysWorked,
+      totalDiariasVal,
+      totalBonusVal,
+      bonusPaidVal,
+      bonusPendingVal,
+      dailyPendingVal,
       totalVal
     };
   };
@@ -1155,17 +1236,46 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
   const ledgerEntries = useMemo(() => {
     if (!selectedEmployeeFinance) return [];
     
-    const attRecords = state.attendanceRecords
-      .filter(r => r.employeeId === selectedEmployeeFinance.id && r.value > 0 && r.date >= financeSheetStartDate && r.date <= financeSheetEndDate)
-      .map(r => ({
-        id: r.id,
-        date: r.date,
-        description: 'DIÁRIA',
-        type: 'in' as const,
-        value: r.value,
-        source: 'attendance' as const,
-        sentToFinance: r.paymentStatus === 'pago'
-      }));
+    const attEntries: {
+      id: string;
+      recordId?: string;
+      date: string;
+      description: string;
+      type: 'in' | 'out';
+      value: number;
+      source: 'attendance' | 'attendance_bonus' | 'manual';
+      sentToFinance: boolean;
+    }[] = [];
+
+    state.attendanceRecords
+      .filter(r => r.employeeId === selectedEmployeeFinance.id && r.date >= financeSheetStartDate && r.date <= financeSheetEndDate)
+      .forEach(r => {
+        const netDaily = Math.max(0, r.value - (r.discountValue || 0));
+        if (netDaily > 0) {
+          attEntries.push({
+            id: r.id,
+            recordId: r.id,
+            date: r.date,
+            description: 'DIÁRIA',
+            type: 'in',
+            value: netDaily,
+            source: 'attendance',
+            sentToFinance: r.paymentStatus === 'pago' || r.paymentStatus === 'diaria_paga'
+          });
+        }
+        if ((r.bonusValue || 0) > 0) {
+          attEntries.push({
+            id: `${r.id}__bonus`,
+            recordId: r.id,
+            date: r.date,
+            description: 'BÔNUS DE DIÁRIA',
+            type: 'in',
+            value: r.bonusValue || 0,
+            source: 'attendance_bonus',
+            sentToFinance: r.paymentStatus === 'pago' || r.paymentStatus === 'bonus_pago'
+          });
+        }
+      });
 
     const manualTrans = (state.employeeTransactions || [])
       .filter(t => t.employeeId === selectedEmployeeFinance.id && t.date >= financeSheetStartDate && t.date <= financeSheetEndDate)
@@ -1179,11 +1289,13 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
         sentToFinance: t.sentToFinance
       }));
 
-    return [...attRecords, ...manualTrans].sort((a, b) => b.date.localeCompare(a.date));
+    return [...attEntries, ...manualTrans].sort((a, b) => b.date.localeCompare(a.date));
   }, [state.attendanceRecords, state.employeeTransactions, selectedEmployeeFinance, financeSheetStartDate, financeSheetEndDate]);
 
   const ledgerBalance = useMemo(() => {
-    return ledgerEntries.reduce((acc, e) => acc + (e.type === 'in' ? e.value : -e.value), 0);
+    return ledgerEntries
+      .filter(e => !e.sentToFinance)
+      .reduce((acc, e) => acc + (e.type === 'in' ? e.value : -e.value), 0);
   }, [ledgerEntries]);
 
   const getAttendanceLabel = (record: AttendanceRecord | undefined, emp: Employee) => {
@@ -1346,8 +1458,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
               </div>
             </div>
 
-            {/* Subtotais: Já Pago, Devendo (A Pagar) e Fechamento Total */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Subtotais: Já Pago, Devendo (A Pagar), Bônus de Diárias e Fechamento Total */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Subtotal Já Pago */}
               <div className="bg-gradient-to-br from-emerald-50/90 to-emerald-50/40 p-5 rounded-2xl border border-emerald-200/80 shadow-xs flex items-center gap-4 transition-all">
                  <div className="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center shadow-sm shrink-0">
@@ -1360,8 +1472,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     <h4 className="text-2xl font-black text-emerald-950 tracking-tight truncate">
                       {formatMoney(monthSummary.paid)}
                     </h4>
-                    <p className="text-[8px] font-bold text-emerald-700/80 uppercase tracking-widest mt-0.5">
-                      Quitado em {currentCalendarDate.toLocaleString('pt-BR', { month: 'short' }).toUpperCase()}
+                    <p className="text-[8px] font-bold text-emerald-700/80 uppercase tracking-wider mt-0.5 truncate">
+                      Diárias: {formatMoney(monthSummary.dailyPaid)} • Bônus: {formatMoney(monthSummary.bonusPaid)}
                     </p>
                  </div>
               </div>
@@ -1378,8 +1490,26 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     <h4 className="text-2xl font-black text-amber-950 tracking-tight truncate">
                       {formatMoney(monthSummary.pending)}
                     </h4>
-                    <p className="text-[8px] font-bold text-amber-700/80 uppercase tracking-widest mt-0.5">
-                      Em aberto em {currentCalendarDate.toLocaleString('pt-BR', { month: 'short' }).toUpperCase()}
+                    <p className="text-[8px] font-bold text-amber-700/80 uppercase tracking-wider mt-0.5 truncate">
+                      Diárias: {formatMoney(monthSummary.dailyPending)} • Bônus: {formatMoney(monthSummary.bonusPending)}
+                    </p>
+                 </div>
+              </div>
+
+              {/* Cálculo de Bônus de Diárias */}
+              <div className="bg-gradient-to-br from-[#f4eddf] to-[#eadfce]/60 p-5 rounded-2xl border border-[#e9c79b] shadow-xs flex items-center gap-4 transition-all">
+                 <div className="w-12 h-12 bg-[#e06c32] text-white rounded-2xl flex items-center justify-center shadow-sm shrink-0">
+                   <Gift size={24} />
+                 </div>
+                 <div className="min-w-0">
+                    <p className="text-[9px] font-black text-[#6b2e0c] uppercase tracking-wider mb-0.5 truncate">
+                      Bônus de Diárias
+                    </p>
+                    <h4 className="text-2xl font-black text-[#2d1106] tracking-tight truncate">
+                      {formatMoney(monthSummary.totalBonus)}
+                    </h4>
+                    <p className="text-[8px] font-bold text-[#b0551f] uppercase tracking-wider mt-0.5 truncate">
+                      Pago: {formatMoney(monthSummary.bonusPaid)} • Em aberto: {formatMoney(monthSummary.bonusPending)}
                     </p>
                  </div>
               </div>
@@ -1396,8 +1526,8 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     <h4 className="text-2xl font-black text-white tracking-tight truncate">
                       {formatMoney(monthSummary.total)}
                     </h4>
-                    <p className="text-[8px] font-bold text-white/70 uppercase tracking-widest mt-0.5">
-                      {monthSummary.totalDiasEquipe} dias contabilizados ({monthSummary.countPresencas}P • {monthSummary.countMeias}½ • {monthSummary.countFaltas}F)
+                    <p className="text-[8px] font-bold text-white/70 uppercase tracking-wider mt-0.5 truncate">
+                      {monthSummary.totalDiasEquipe}d ({monthSummary.countPresencas}P • {monthSummary.countMeias}½) • Bônus {formatMoney(monthSummary.totalBonus)}
                     </p>
                  </div>
               </div>
@@ -1577,6 +1707,12 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                               <span className="text-[9px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
                                 Mês: {stats.totalDaysWorked > 0 ? stats.totalDaysWorked.toFixed(1).replace('.0', '') : '0'}d • {formatMoney(stats.totalVal)}
                               </span>
+                              {stats.totalBonusVal > 0 && (
+                                <span className="text-[9px] font-black bg-[#f4eddf] text-[#6b2e0c] border border-[#e9c79b] px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                                  <Gift size={10} className="text-[#e06c32]" />
+                                  Bônus: +{formatMoney(stats.totalBonusVal)} ({stats.bonusPendingVal <= 0 ? 'Pago' : stats.bonusPaidVal > 0 ? `Aberto ${formatMoney(stats.bonusPendingVal)}` : 'Em aberto'})
+                                </span>
+                              )}
                             </div>
                           </div>
 
@@ -1715,14 +1851,15 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                     <th className="p-2 text-center border-r min-w-[38px] bg-amber-50 text-amber-800" title="Total de Meias Diárias (½)">½</th>
                     <th className="p-2 text-center border-r min-w-[38px] bg-rose-50 text-rose-800" title="Total de Faltas (F)">F</th>
                     <th className="p-2 text-center border-r min-w-[50px] bg-slate-100 text-slate-700" title="Dias Equivalentes Trabalhados">Dias</th>
-                    <th className="p-2 text-right border-r min-w-[110px] bg-emerald-100/70 text-emerald-950 font-black">Subtotal (R$)</th>
+                    <th className="p-2 text-right border-r min-w-[100px] bg-[#f4eddf] text-[#6b2e0c] font-black" title="Bônus de Diárias inseridos em Relatórios">Bônus (R$)</th>
+                    <th className="p-2 text-right border-r min-w-[115px] bg-emerald-100/70 text-emerald-950 font-black">Subtotal (R$)</th>
                     <th className="p-2 text-center min-w-[44px] bg-slate-100 text-slate-600" title="Extrato / Ficha Financeira">Ficha</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredEmployees.length === 0 ? (
                     <tr>
-                      <td colSpan={calendarDays.length + 8} className="p-8 text-center text-xs font-bold text-slate-400 uppercase">
+                      <td colSpan={calendarDays.length + 9} className="p-8 text-center text-xs font-bold text-slate-400 uppercase">
                         Nenhum colaborador localizado para o filtro aplicado.
                       </td>
                     </tr>
@@ -1769,7 +1906,7 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                             </td>
                           );
                         })}
-                        {/* Células Resumo de Diárias do Colaborador */}
+                        {/* Células Resumo de Diárias e Bônus do Colaborador */}
                         <td className="p-2 text-center border-r text-[10px] font-bold bg-slate-50/70 text-slate-700">
                           {formatMoney(stats.dailyRate)}
                         </td>
@@ -1785,8 +1922,25 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                         <td className="p-2 text-center border-r text-[10px] font-black bg-slate-50/80 text-slate-900">
                           {stats.totalDaysWorked > 0 ? stats.totalDaysWorked.toFixed(1).replace('.0', '') : '0'}
                         </td>
+                        <td className="p-2 text-right border-r text-[10px] font-black bg-[#f4eddf]/50 text-[#6b2e0c]">
+                          {stats.totalBonusVal > 0 ? (
+                            <div className="flex flex-col items-end leading-tight">
+                              <span>+{formatMoney(stats.totalBonusVal)}</span>
+                              <span className={`text-[7px] uppercase font-black ${stats.bonusPendingVal <= 0 ? 'text-emerald-700' : stats.bonusPaidVal > 0 ? 'text-amber-700' : 'text-[#b0551f]'}`}>
+                                {stats.bonusPendingVal <= 0 ? 'Pago' : stats.bonusPaidVal > 0 ? `Aberto ${formatMoney(stats.bonusPendingVal)}` : 'Em aberto'}
+                              </span>
+                            </div>
+                          ) : '-'}
+                        </td>
                         <td className="p-2 text-right border-r text-[11px] font-black bg-emerald-50/90 text-emerald-950">
-                          {formatMoney(stats.totalVal)}
+                          <div className="flex flex-col items-end leading-tight">
+                            <span>{formatMoney(stats.totalVal)}</span>
+                            {stats.totalBonusVal > 0 && (
+                              <span className="text-[7px] font-bold text-emerald-700/80 uppercase">
+                                {formatMoney(stats.totalDiariasVal)} + {formatMoney(stats.totalBonusVal)}
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="p-2 text-center">
                           <button 
@@ -1808,13 +1962,16 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                       Total Equipe ({filteredEmployees.length})
                     </td>
                     <td colSpan={calendarDays.length} className="p-2 text-center text-slate-500 font-bold border-r">
-                      Total de diárias contabilizadas no mês
+                      Total de diárias e bônus contabilizados no mês
                     </td>
                     <td className="p-2 text-center border-r text-slate-400">-</td>
                     <td className="p-2 text-center border-r text-emerald-800 bg-emerald-100/50">{monthSummary.countPresencas}</td>
                     <td className="p-2 text-center border-r text-amber-800 bg-amber-100/50">{monthSummary.countMeias}</td>
                     <td className="p-2 text-center border-r text-rose-800 bg-rose-100/50">{monthSummary.countFaltas}</td>
                     <td className="p-2 text-center border-r text-slate-900 bg-slate-200/70">{monthSummary.totalDiasEquipe}</td>
+                    <td className="p-2 text-right border-r text-[#6b2e0c] bg-[#f4eddf] text-[10px]">
+                      +{formatMoney(monthSummary.totalBonus)}
+                    </td>
                     <td className="p-2 text-right border-r text-emerald-950 bg-emerald-200/80 text-xs">
                       {formatMoney(monthSummary.total)}
                     </td>
@@ -2813,7 +2970,9 @@ const Employees: React.FC<EmployeesProps> = ({ state, setState, notify }) => {
                           </div>
                           <div className="min-w-0">
                             <p className="text-[10px] md:text-[11px] font-black uppercase text-slate-900 tracking-tight truncate">{entry.description}</p>
-                            <p className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-widest">{entry.date.split('-').reverse().join('/')} • {entry.source === 'attendance' ? 'DIÁRIA' : 'MANUAL'}</p>
+                            <p className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                              {entry.date.split('-').reverse().join('/')} • {entry.source === 'attendance' ? 'DIÁRIA' : entry.source === 'attendance_bonus' ? 'BÔNUS DE DIÁRIA' : 'MANUAL'}
+                            </p>
                           </div>
                         </div>
                         
